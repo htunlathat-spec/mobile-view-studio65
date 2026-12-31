@@ -77,7 +77,7 @@
     .meta-note { font-size: 11px; color: var(--muted); line-height: 1.4; }
     .inline-check { display: flex; align-items: center; gap: 6px; font-size: 11px; cursor: pointer; }
     .inline-check input { width: auto; }
-    textarea { width: 100%; min-height: 62px; padding: 8px; resize: vertical; font-size: 11px; }
+    textarea { width: 100%; min-height: 60px; padding: 8px; resize: vertical; font-size: 11px; }
 
     .stage {
       display: grid;
@@ -109,8 +109,8 @@
     }
 
     .status-bar {
-      min-height: 30px;
-      padding: 4px 12px;
+      min-height: 28px;
+      padding: 3px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -161,12 +161,7 @@
       border-radius: 1px;
     }
     .bars i.off { opacity: 0.25; }
-    .bat-wrap {
-      display: inline-flex;
-      align-items: center;
-      gap: 2px;
-      font-size: 11px;
-    }
+    .bat-wrap { display: inline-flex; align-items: center; gap: 2px; font-size: 11px; }
     .bat-bolt { font-size: 10px; line-height: 1; color: #0a8a38; font-weight: 800; }
 
     .yt-top {
@@ -183,17 +178,77 @@
 
     .player-wrap { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000; overflow: hidden; flex-shrink: 0; }
     .player-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .player-wrap iframe { width: 100%; height: 100%; border: 0; display: block; }
     .time-pill {
       position: absolute; left: 8px; bottom: 8px;
       background: rgba(0,0,0,0.78); color: #fff;
       font-size: 11px; font-weight: 600; padding: 2px 6px; border-radius: 4px;
+      pointer-events: none;
     }
-    .progress-track { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(255,255,255,0.35); }
+    .progress-track { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(255,255,255,0.35); pointer-events: none; }
     .progress-fill { height: 100%; background: var(--accent); width: 35%; }
 
-    .video-meta { padding: 10px 12px; border-bottom: 1px solid #eceeed; flex-shrink: 0; }
-    .video-title { font-size: 14px; font-weight: 700; line-height: 1.35; margin-bottom: 4px; }
+    .video-meta { padding: 10px 12px 8px; border-bottom: 1px solid #eceeed; flex-shrink: 0; }
+    .video-title { font-size: 14px; font-weight: 700; line-height: 1.35; margin-bottom: 3px; }
     .video-sub { font-size: 11px; color: var(--muted); }
+
+    .channel-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      border-bottom: 1px solid #eceeed;
+      flex-shrink: 0;
+    }
+    .channel-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .sub-pill {
+      background: #141714;
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 11px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .action-strip {
+      display: flex;
+      gap: 6px;
+      padding: 8px 12px;
+      overflow-x: auto;
+      border-bottom: 1px solid #eceeed;
+      flex-shrink: 0;
+    }
+    .chip-btn {
+      background: #f2f4f2;
+      border: none;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .comment-card {
+      margin: 8px 12px 4px;
+      padding: 8px 10px;
+      background: #f4f6f4;
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+    .comment-head { font-size: 11px; font-weight: 700; }
+    .comment-body { display: flex; align-items: center; gap: 8px; font-size: 11px; color: #222; }
+    .comment-avatar {
+      width: 22px; height: 22px; border-radius: 50%;
+      background: #7b4ce2; color: #fff; font-size: 10px; font-weight: 700;
+      display: grid; place-items: center; flex-shrink: 0;
+    }
 
     .feed { padding: 10px 12px 72px; display: flex; flex-direction: column; gap: 14px; }
     .feed-item { display: flex; flex-direction: column; gap: 6px; }
@@ -203,6 +258,7 @@
       position: absolute; right: 6px; bottom: 6px;
       background: rgba(0,0,0,0.8); color: #fff; font-size: 10px; padding: 2px 5px; border-radius: 4px;
     }
+    .feed-dur.live { background: var(--accent); font-weight: 700; }
     .feed-row { display: flex; gap: 10px; align-items: flex-start; }
     .avatar {
       width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0;
@@ -215,6 +271,53 @@
       position: sticky; bottom: 0; height: 50px; background: #fff;
       border-top: 1px solid #eceeed; display: grid; grid-template-columns: repeat(5, 1fr);
       align-items: center; text-align: center; font-size: 10px; z-index: 15; flex-shrink: 0;
+    }
+
+    body.theme-dark {
+      --bg: #14171a;
+      --panel: #1d2126;
+      --border: #303740;
+      --text: #f1f5f9;
+      --muted: #9aa5b1;
+    }
+    body.theme-dark button,
+    body.theme-dark select,
+    body.theme-dark input,
+    body.theme-dark textarea {
+      background: #14181d;
+      color: #f1f5f9;
+      border-color: #303740;
+    }
+    body.theme-dark button.primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    body.theme-dark .phone-screen,
+    body.theme-dark .status-bar,
+    body.theme-dark .yt-top,
+    body.theme-dark .channel-row,
+    body.theme-dark .action-strip,
+    body.theme-dark .bottom-nav {
+      background: #0f0f0f;
+      color: #f1f1f1;
+      border-color: #272727;
+    }
+    body.theme-dark .chip-btn { background: #272727; color: #f1f1f1; }
+    body.theme-dark .comment-card { background: #1e1e1e; color: #e5e7eb; }
+    body.theme-dark .comment-body { color: #e5e7eb; }
+    body.theme-dark .bars i,
+    body.theme-dark .status-left svg path,
+    body.theme-dark .status-right svg path {
+      background: #f1f1f1;
+      stroke: #f1f1f1;
+    }
+    body.theme-oled .phone-screen,
+    body.theme-oled .status-bar,
+    body.theme-oled .yt-top,
+    body.theme-oled .bottom-nav {
+      background: #000000;
+      color: #ffffff;
     }
 
     body.screenshot-mode .sidebar { display: none; }
@@ -259,20 +362,71 @@
     <div class="card">
       <div class="card-title">Phone Presets (Multi-Device)</div>
       <select id="presetSelect">
-        <option value="390x844">Galaxy A55 / iPhone 14 (390×844)</option>
-        <option value="360x800">Galaxy A15 / Compact (360×800)</option>
-        <option value="412x915">Pixel 7 / Large Android (412×915)</option>
-        <option value="384x854">Redmi Note / Mid Android (384×854)</option>
-        <option value="428x926">iPhone Pro Max (428×926)</option>
-        <option value="375x812">iPhone Mini / SE-Gen (375×812)</option>
-        <option value="440x956">iPhone 16 Pro Max (440×956)</option>
-        <option value="412x892">Galaxy S24 Ultra (412×892)</option>
+        <optgroup label="Samsung Galaxy">
+          <option value="360x800">Galaxy A15 / A16 (360×800)</option>
+          <option value="384x854">Galaxy A35 (384×854)</option>
+          <option value="390x844" selected>Galaxy A55 / A56 (390×844)</option>
+          <option value="412x915">Galaxy S23 / S24 / S25 (412×915)</option>
+          <option value="412x892">Galaxy S24 / S25 Ultra (412×892)</option>
+          <option value="360x780">Galaxy Z Flip (360×780)</option>
+        </optgroup>
+        <optgroup label="iPhone">
+          <option value="375x812">iPhone Mini / SE / 13 Mini (375×812)</option>
+          <option value="390x844">iPhone 13 / 14 / 15 / 16 (390×844)</option>
+          <option value="393x852">iPhone 14 Pro / 15 Pro / 16 Pro (393×852)</option>
+          <option value="428x926">iPhone 13 / 14 Pro Max (428×926)</option>
+          <option value="430x932">iPhone 15 / 16 Plus & Pro Max (430×932)</option>
+          <option value="440x956">iPhone 16 Pro Max (440×956)</option>
+        </optgroup>
+        <optgroup label="Google Pixel">
+          <option value="412x915">Pixel 7 / 8 / 9 (412×915)</option>
+          <option value="412x923">Pixel 8 Pro / 9 Pro (412×923)</option>
+          <option value="384x854">Pixel 7a / 8a (384×854)</option>
+        </optgroup>
+        <optgroup label="Xiaomi / Redmi / POCO">
+          <option value="393x873">Redmi Note 13 / 14 (393×873)</option>
+          <option value="360x800">Redmi Compact (360×800)</option>
+          <option value="412x915">Xiaomi 14 / 15 (412×915)</option>
+          <option value="400x888">POCO X6 / F6 (400×888)</option>
+        </optgroup>
+        <optgroup label="OPPO / Vivo / Realme / OnePlus">
+          <option value="360x800">OPPO A56 / A Series (360×800)</option>
+          <option value="400x890">OPPO Find X / Reno (400×890)</option>
+          <option value="384x854">Vivo Y / V Series (384×854)</option>
+          <option value="390x844">Realme GT / Number (390×844)</option>
+          <option value="412x915">OnePlus 12 / 13 (412×915)</option>
+        </optgroup>
+        <optgroup label="Huawei / Honor / Nothing">
+          <option value="360x780">Huawei P50 Pro / Mate (360×780)</option>
+          <option value="400x888">Honor Magic (400×888)</option>
+          <option value="390x844">Nothing Phone (1 / 2 / 3) (390×844)</option>
+        </optgroup>
+        <optgroup label="Custom">
+          <option value="custom">Custom (W×H)</option>
+        </optgroup>
       </select>
+      <div class="btn-row" id="customPresetRow" style="display:none;">
+        <input id="customW" type="number" min="300" max="600" value="390" placeholder="W" />
+        <input id="customH" type="number" min="500" max="1200" value="844" placeholder="H" />
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Theme (T) & Playback</div>
+      <select id="themeSelect">
+        <option value="light">Light (Default)</option>
+        <option value="dark">Dark Mode</option>
+        <option value="amoled">OLED Black</option>
+      </select>
+      <div class="btn-row">
+        <button id="togglePlayBtn">Play Embed</button>
+        <button id="stopPlayBtn">Thumb Only</button>
+      </div>
     </div>
 
     <div class="card">
       <div class="card-title">Status Bar, Notifications & Charging</div>
-      <input id="notifInput" placeholder="Notifications (e.g. 💬 2 · ✉ 1 · WA)" value="💬 2 · ✉ 1" />
+      <input id="notifInput" placeholder="Notifications (e.g. 💬 2 · ✉ 1)" value="💬 2 · ✉ 1" />
       <div class="btn-row">
         <select id="netSelect">
           <option value="5G">5G</option>
@@ -295,14 +449,14 @@
       <div class="btn-row-3">
         <button id="drainBtn">-5% Drain</button>
         <button id="chargeStepBtn">+10% Charge</button>
-        <button id="syncBarBtn">Apply Bar</button>
+        <button id="syncBarBtn">Auto Bar</button>
       </div>
     </div>
 
     <div class="card">
       <div class="card-title">YouTube URL / Static Image Override</div>
       <input id="customTitle" placeholder="Optional main title override" />
-      <input id="staticImgUrl" placeholder="Static image URL (overrides main thumb)" />
+      <input id="staticImgUrl" placeholder="Static image URL or YouTube URL" />
       <textarea id="customLinks" placeholder="YouTube URLs or image URLs (1 per line)"></textarea>
       <button id="applyBtn">Apply Media</button>
     </div>
@@ -348,6 +502,33 @@
           <div class="video-sub" id="mainSub">Loading...</div>
         </div>
 
+        <div class="channel-row">
+          <div class="channel-left">
+            <div class="avatar" id="mainAvatar" style="background:#2d6a4f;">N</div>
+            <div>
+              <div style="font-size:12px;font-weight:700;" id="mainCreator">@Creator</div>
+              <div style="font-size:10px;color:var(--muted);" id="mainSubs">120 K suscriptores</div>
+            </div>
+          </div>
+          <button class="sub-pill" id="subBtn">Suscrito/a</button>
+        </div>
+
+        <div class="action-strip">
+          <button class="chip-btn" id="likeChip">👍 1,8 K</button>
+          <button class="chip-btn">👎</button>
+          <button class="chip-btn">↗ Compartir</button>
+          <button class="chip-btn">✂ Clip</button>
+          <button class="chip-btn">💾 Guardar</button>
+        </div>
+
+        <div class="comment-card">
+          <div class="comment-head" id="commentCount">Comentarios 343</div>
+          <div class="comment-body">
+            <span class="comment-avatar" id="commentAvatar">J</span>
+            <span id="commentText">No debieron pasar por ese tramo de esa manera...</span>
+          </div>
+        </div>
+
         <div class="feed" id="feedList"></div>
 
         <div class="bottom-nav">
@@ -364,14 +545,39 @@
 
 <script>
 const COUNTRIES = {
-  PY: { tz: "America/Asuncion", topics: ["Receta regional PY", "Ruta Chaco Boreal", "Mercado Asunción", "Tereré y campo", "Música guaraní"], creators: ["CocinaPY", "RutaGuaraní", "CampoVivoPY", "SaboresDelSur", "CrónicasPY"] },
-  MX: { tz: "America/Mexico_City", topics: ["Callejón CDMX", "Cocina Oaxaca", "Pueblos Mágicos", "Mercado local", "Viaje en tren"], creators: ["SaboresMX", "RutaMexicana", "DiarioCDMX", "TierraVivaMX", "FondaSur"] },
-  MA: { tz: "Africa/Casablanca", topics: ["Medina Marrakech", "Cuisine Marocaine", "Atlas Trek", "Souk Casablanca", "Côte Atlantique"], creators: ["VoyageMaroc", "SaveursAtlas", "CarnetMaghreb", "EscapadeMA", "AtelierMarrakech"] },
-  DO: { tz: "America/Santo_Domingo", topics: ["Playa Samaná", "Comida Criolla RD", "Zona Colonial", "Campo Cibao", "Ritmo Caribe"], creators: ["RutaRD", "SaborCaribe", "IslaVivaDO", "DiarioQuisqueya", "CostaRD"] },
-  ES: { tz: "Europe/Madrid", topics: ["Ruta Andalucía", "Tapas Norte", "Pueblos Blancos", "Mercado Central", "Camino Rural"], creators: ["ViajerosES", "MesaIbérica", "RutasEspaña", "CrónicaSur", "CalleMayor"] }
+  PY: {
+    tz: "America/Asuncion",
+    topics: ["⚠️ PARAGUAY nos puso al límite por la RUTA", "Receta regional PY", "Ruta Chaco Boreal", "Mercado Asunción", "Tereré y campo", "Música guaraní"],
+    creators: ["Nomaduwana", "CocinaPY", "RutaGuaraní", "CampoVivoPY", "CrónicasPY"],
+    comments: ["No debieron pasar por ese tramo de esa manera...", "Qué buen recorrido por el Chaco.", "Tremenda ruta en Paraguay."]
+  },
+  MX: {
+    tz: "America/Mexico_City",
+    topics: ["Callejón CDMX", "Cocina Oaxaca", "Pueblos Mágicos", "Mercado local", "Viaje en tren"],
+    creators: ["SaboresMX", "RutaMexicana", "DiarioCDMX", "TierraVivaMX", "FondaSur"],
+    comments: ["La comida de Oaxaca nunca falla.", "Buenísimo el recorrido por el centro."]
+  },
+  MA: {
+    tz: "Africa/Casablanca",
+    topics: ["Medina Marrakech", "Cuisine Marocaine", "Atlas Trek", "Souk Casablanca", "Côte Atlantique"],
+    creators: ["VoyageMaroc", "SaveursAtlas", "CarnetMaghreb", "EscapadeMA", "AtelierMarrakech"],
+    comments: ["Superbe balade dans la médina.", "Les couleurs du marché sont incroyables."]
+  },
+  DO: {
+    tz: "America/Santo_Domingo",
+    topics: ["Playa Samaná", "Comida Criolla RD", "Zona Colonial", "Campo Cibao", "Ritmo Caribe"],
+    creators: ["RutaRD", "SaborCaribe", "IslaVivaDO", "DiarioQuisqueya", "CostaRD"],
+    comments: ["Qué belleza de playa en Samaná.", "Tremendo ambiente en la Zona Colonial."]
+  },
+  ES: {
+    tz: "Europe/Madrid",
+    topics: ["Ruta Andalucía", "Tapas Norte", "Pueblos Blancos", "Mercado Central", "Camino Rural"],
+    creators: ["ViajerosES", "MesaIbérica", "RutasEspaña", "CrónicaSur", "CalleMayor"],
+    comments: ["Muy buena ruta por los pueblos blancos.", "Me encanta este tramo del camino."]
+  }
 };
 
-const STORAGE_KEY = "mvs_unique_pool_v2";
+const STORAGE_KEY = "mvs_unique_pool_v4";
 function safeReadSeen() {
   try {
     const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
@@ -390,6 +596,9 @@ const state = {
   customTitle: "",
   staticImgUrl: "",
   customLines: [],
+  subscribed: true,
+  liked: false,
+  playingEmbed: false,
   seen: safeReadSeen()
 };
 
@@ -440,6 +649,7 @@ function buildItem(rng, countryCode, idx, globalSeed) {
   const viewsK = Math.floor(12 + rng() * 980);
   const days = Math.floor(1 + rng() * 360);
   const dur = Math.floor(180 + rng() * 2400);
+  const isLive = idx === 3 && (globalSeed % 4 === 0);
   const sig = `${countryCode}-${globalSeed}-${idx}-${ep}-${Math.floor(rng() * 10000)}`;
   const customLine = state.customLines.length ? state.customLines[idx % state.customLines.length] : "";
   const thumb = resolveMediaUrl(customLine, sig);
@@ -450,7 +660,8 @@ function buildItem(rng, countryCode, idx, globalSeed) {
     title: `${topic} · Ep. ${ep} (${countryCode})`,
     creator: `@${creator}`,
     sub: `${viewsK} K vistas · hace ${days} d`,
-    durText: fmtDur(dur),
+    durText: isLive ? "• LIVE" : fmtDur(dur),
+    isLive,
     thumb,
     avatarBg: `hsl(${hue} 65% 42%)`,
     avatarLetter: creator[0].toUpperCase()
@@ -482,12 +693,69 @@ function renderStatus() {
   ).join("");
 }
 
+function randomizeStatusOnSeed() {
+  const nets = ["5G", "4G", "LTE", "Wi-Fi"];
+  const netEl = document.getElementById("netSelect");
+  const sigEl = document.getElementById("signalStrength");
+  const batEl = document.getElementById("batteryRange");
+  const chgEl = document.getElementById("chargingCheck");
+
+  if (netEl && !netEl.dataset.manual) netEl.value = nets[state.seed % nets.length];
+  if (sigEl && !sigEl.dataset.manual) sigEl.value = String(1 + (state.seed % 4));
+  if (batEl && !batEl.dataset.manual) batEl.value = String(18 + ((state.seed * 13) % 80));
+  if (chgEl && !chgEl.dataset.manual) chgEl.checked = (state.seed % 5 === 0);
+}
+
 function applyPreset() {
   const el = document.getElementById("presetSelect");
-  const [w, h] = (el.value || "390x844").split("x").map(Number);
+  const customRow = document.getElementById("customPresetRow");
+  let w = 390, h = 844;
+
+  if (el.value === "custom") {
+    if (customRow) customRow.style.display = "grid";
+    w = Number(document.getElementById("customW")?.value) || 390;
+    h = Number(document.getElementById("customH")?.value) || 844;
+  } else {
+    if (customRow) customRow.style.display = "none";
+    [w, h] = (el.value || "390x844").split("x").map(Number);
+  }
+
   if (w && h) {
     document.documentElement.style.setProperty("--frame-w", `${w}px`);
     document.documentElement.style.setProperty("--frame-h", `${h}px`);
+  }
+}
+
+function applyTheme() {
+  const mode = document.getElementById("themeSelect").value || "light";
+  document.body.classList.remove("theme-dark", "theme-oled");
+  if (mode === "dark") document.body.classList.add("theme-dark");
+  if (mode === "amoled") document.body.classList.add("theme-dark", "theme-oled");
+}
+
+function getActiveYtId() {
+  const candidates = [state.staticImgUrl, ...(state.customLines || [])];
+  for (const raw of candidates) {
+    const id = extractYtId(raw);
+    if (id) return id;
+  }
+  return "";
+}
+
+function setPlaybackMode(play) {
+  const wrap = document.querySelector(".player-wrap");
+  if (!wrap) return;
+  const oldFrame = wrap.querySelector("iframe");
+  if (oldFrame) oldFrame.remove();
+
+  state.playingEmbed = Boolean(play);
+  const vid = getActiveYtId();
+  if (state.playingEmbed && vid) {
+    const iframe = document.createElement("iframe");
+    iframe.src = `https://www.youtube.com/embed/${vid}?autoplay=1&rel=0`;
+    iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture";
+    iframe.allowFullscreen = true;
+    wrap.prepend(iframe);
   }
 }
 
@@ -495,6 +763,7 @@ function randomizeAll(shiftOnly = false) {
   try {
     if (!shiftOnly) {
       state.seed += 1;
+      randomizeStatusOnSeed();
       const step = Math.floor(15 + Math.random() * 195);
       state.currentSec += step;
       if (state.currentSec >= state.durationSec - 15) {
@@ -502,6 +771,7 @@ function randomizeAll(shiftOnly = false) {
       }
     }
 
+    const cfg = COUNTRIES[state.country] || COUNTRIES.PY;
     const rng = mulberry32(state.seed * 7919 + state.currentSec);
     const main = buildItem(rng, state.country, 0, state.seed);
     const mainSrc = state.staticImgUrl.trim()
@@ -511,8 +781,16 @@ function randomizeAll(shiftOnly = false) {
     document.getElementById("mainThumb").src = mainSrc;
     document.getElementById("mainTitle").textContent = state.customTitle.trim() || main.title;
     document.getElementById("mainSub").textContent = `${main.creator} · ${main.sub}`;
+    document.getElementById("mainCreator").textContent = main.creator;
+    document.getElementById("mainAvatar").textContent = main.avatarLetter;
+    document.getElementById("mainAvatar").style.background = main.avatarBg;
+    document.getElementById("mainSubs").textContent = `${Math.floor(40 + rng() * 900)} K suscriptores`;
     document.getElementById("timePill").textContent = `${fmtDur(state.currentSec)} / ${fmtDur(state.durationSec)}`;
     document.getElementById("progressFill").style.width = `${Math.min(96, Math.max(4, (state.currentSec / state.durationSec) * 100))}%`;
+
+    const cCount = Math.floor(45 + rng() * 1800);
+    document.getElementById("commentCount").textContent = `Comentarios ${cCount}`;
+    document.getElementById("commentText").textContent = cfg.comments[Math.floor(rng() * cfg.comments.length)];
 
     const feedEl = document.getElementById("feedList");
     feedEl.innerHTML = "";
@@ -530,7 +808,7 @@ function randomizeAll(shiftOnly = false) {
       div.innerHTML = `
         <div class="feed-thumb">
           <img src="${item.thumb}" alt="" loading="lazy" />
-          <span class="feed-dur">${item.durText}</span>
+          <span class="feed-dur ${item.isLive ? "live" : ""}">${item.durText}</span>
         </div>
         <div class="feed-row">
           <div class="avatar" style="background:${item.avatarBg}">${item.avatarLetter}</div>
@@ -542,6 +820,7 @@ function randomizeAll(shiftOnly = false) {
       feedEl.appendChild(div);
     }
 
+    if (state.playingEmbed) setPlaybackMode(true);
     saveSeen();
     renderStatus();
     document.getElementById("poolStats").textContent =
@@ -551,6 +830,15 @@ function randomizeAll(shiftOnly = false) {
   }
 }
 
+document.getElementById("subBtn").addEventListener("click", (e) => {
+  state.subscribed = !state.subscribed;
+  e.target.textContent = state.subscribed ? "Suscrito/a" : "Suscribirse";
+  e.target.style.background = state.subscribed ? "#141714" : "#ff0033";
+});
+document.getElementById("likeChip").addEventListener("click", (e) => {
+  state.liked = !state.liked;
+  e.target.textContent = state.liked ? "👍 1,9 K" : "👍 1,8 K";
+});
 document.getElementById("randBtn").addEventListener("click", () => randomizeAll(false));
 document.getElementById("shotBtn").addEventListener("click", () => document.body.classList.toggle("screenshot-mode"));
 document.getElementById("resetHistBtn").addEventListener("click", () => {
@@ -563,26 +851,50 @@ document.getElementById("countrySelect").addEventListener("change", (e) => {
   randomizeAll(false);
 });
 document.getElementById("presetSelect").addEventListener("change", applyPreset);
+document.getElementById("customW").addEventListener("input", applyPreset);
+document.getElementById("customH").addEventListener("input", applyPreset);
+document.getElementById("themeSelect").addEventListener("change", applyTheme);
+document.getElementById("togglePlayBtn").addEventListener("click", () => setPlaybackMode(true));
+document.getElementById("stopPlayBtn").addEventListener("click", () => setPlaybackMode(false));
+
 document.getElementById("shiftMinus").addEventListener("click", () => { state.offsetMin -= 1; renderStatus(); });
 document.getElementById("shiftPlus").addEventListener("click", () => { state.offsetMin += 2; renderStatus(); });
-document.getElementById("batteryRange").addEventListener("input", renderStatus);
-document.getElementById("chargingCheck").addEventListener("change", renderStatus);
+document.getElementById("notifInput").addEventListener("input", renderStatus);
 document.getElementById("wifiCheck").addEventListener("change", renderStatus);
-document.getElementById("netSelect").addEventListener("change", renderStatus);
-document.getElementById("signalStrength").addEventListener("change", renderStatus);
-document.getElementById("syncBarBtn").addEventListener("click", renderStatus);
+
+["netSelect", "signalStrength", "batteryRange", "chargingCheck"].forEach((id) => {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.addEventListener("change", () => { el.dataset.manual = "1"; renderStatus(); });
+  el.addEventListener("input", () => { el.dataset.manual = "1"; renderStatus(); });
+});
+document.getElementById("syncBarBtn").addEventListener("click", () => {
+  ["netSelect", "signalStrength", "batteryRange", "chargingCheck"].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) delete el.dataset.manual;
+  });
+  randomizeStatusOnSeed();
+  renderStatus();
+});
 document.getElementById("drainBtn").addEventListener("click", () => {
   const r = document.getElementById("batteryRange");
   r.value = String(Math.max(5, Number(r.value) - 5));
-  document.getElementById("chargingCheck").checked = false;
+  r.dataset.manual = "1";
+  const c = document.getElementById("chargingCheck");
+  c.checked = false;
+  c.dataset.manual = "1";
   renderStatus();
 });
 document.getElementById("chargeStepBtn").addEventListener("click", () => {
   const r = document.getElementById("batteryRange");
   r.value = String(Math.min(100, Number(r.value) + 10));
-  document.getElementById("chargingCheck").checked = true;
+  r.dataset.manual = "1";
+  const c = document.getElementById("chargingCheck");
+  c.checked = true;
+  c.dataset.manual = "1";
   renderStatus();
 });
+
 document.getElementById("applyBtn").addEventListener("click", () => {
   state.customTitle = document.getElementById("customTitle").value;
   state.staticImgUrl = document.getElementById("staticImgUrl").value;
@@ -599,10 +911,17 @@ document.getElementById("saveHtmlBtn").addEventListener("click", () => {
 window.addEventListener("keydown", (e) => {
   if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName)) return;
   if (e.key === "r" || e.key === "R") { e.preventDefault(); randomizeAll(false); }
+  if (e.key === "t" || e.key === "T") {
+    const sel = document.getElementById("themeSelect");
+    const order = ["light", "dark", "amoled"];
+    sel.value = order[(order.indexOf(sel.value) + 1) % order.length];
+    applyTheme();
+  }
   if (e.key === "Escape") document.body.classList.remove("screenshot-mode");
 });
 
 applyPreset();
+applyTheme();
 randomizeAll(true);
 </script>
 </body>
