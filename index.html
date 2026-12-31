@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>pocket / MOBILE VIEW STUDIO</title>
+  <title>MOBILE VIEW STUDIO</title>
   <link rel="canonical" href="https://htunlathat-spec.github.io/mobile-view-studio65/" />
   <style>
     :root {
@@ -13,9 +13,9 @@
       --text: #141714;
       --muted: #5e665d;
       --accent: #ff0033;
-      --frame-w: 390px;
-      --frame-h: 844px;
-      --radius: 0px;
+      --lime: #a3e635;
+      --frame-w: 412px;
+      --frame-h: 915px;
     }
     * { box-sizing: border-box; }
     html, body, .app, .sidebar, .phone-frame, .phone-screen, .feed, textarea {
@@ -39,21 +39,31 @@
     }
     .app {
       display: grid;
-      grid-template-columns: 330px 1fr;
+      grid-template-columns: 340px 1fr;
       min-height: 100vh;
     }
     .sidebar {
       background: var(--panel);
       border-right: 1px solid var(--border);
-      padding: 14px;
+      padding: 12px;
       display: flex;
       flex-direction: column;
       gap: 10px;
       overflow-y: auto;
     }
-    .brand { font-size: 13px; font-weight: 800; letter-spacing: 0.4px; }
-    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .btn-row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .btn-rand {
+      width: 100%;
+      background: var(--lime);
+      color: #111;
+      border: 1px solid #84cc16;
+      border-radius: 10px;
+      padding: 11px 12px;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+    .btn-row-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
     button, select, input, textarea {
       font: inherit;
       border-radius: 8px;
@@ -61,23 +71,46 @@
       background: #fff;
       color: var(--text);
     }
-    button { padding: 7px 9px; cursor: pointer; font-size: 12px; font-weight: 600; }
-    button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
-    input, select { padding: 6px 8px; font-size: 12px; width: 100%; }
+    button { padding: 7px 8px; cursor: pointer; font-size: 11px; font-weight: 700; }
+    button.dark-btn { background: #141714; color: #fff; border-color: #141714; }
+    button.active-seg { background: #fff; border-color: #141714; box-shadow: inset 0 0 0 1px #141714; }
+    .seg-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #eef1ec;
+      padding: 3px;
+      border-radius: 9px;
+      gap: 3px;
+    }
+    .seg-group button { border: none; background: transparent; padding: 6px; border-radius: 7px; }
+    .seg-group button.active { background: #fff; color: #111; }
+    input, select { padding: 7px 9px; font-size: 12px; width: 100%; }
     .card {
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: 12px;
       padding: 10px;
       display: flex;
       flex-direction: column;
-      gap: 7px;
-      font-size: 12px;
+      gap: 8px;
+      font-size: 11px;
+      background: #fafbf9;
     }
-    .card-title { font-weight: 700; color: var(--muted); font-size: 11px; }
-    .meta-note { font-size: 11px; color: var(--muted); line-height: 1.4; }
-    .inline-check { display: flex; align-items: center; gap: 6px; font-size: 11px; cursor: pointer; }
-    .inline-check input { width: auto; }
-    textarea { width: 100%; min-height: 60px; padding: 8px; resize: vertical; font-size: 11px; }
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+    .check-row { display: flex; align-items: center; gap: 6px; font-size: 11px; cursor: pointer; }
+    .check-row input { width: auto; margin: 0; }
+    .check-grid { display: flex; flex-wrap: wrap; gap: 8px 12px; }
+    .inline-load { display: grid; grid-template-columns: 1fr auto; gap: 6px; }
+    .inline-load button { background: #141714; color: #fff; border-color: #141714; padding: 0 14px; }
+    .offset-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 
     .stage {
       display: grid;
@@ -90,79 +123,74 @@
       height: var(--frame-h);
       background: transparent;
       border: none;
-      border-radius: var(--radius);
+      border-radius: 0;
       padding: 0;
       box-shadow: none;
       position: relative;
       display: flex;
       flex-direction: column;
     }
-    .punch-hole { display: none !important; }
     .phone-screen {
       flex: 1;
       background: #fff;
-      border-radius: var(--radius);
+      color: #111;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
       position: relative;
     }
+    body.device-off .phone-frame { width: 100%; max-width: 680px; height: auto; min-height: 760px; }
 
+    /* Status bar icons stay crisp and small (12-14px) even in Clean View */
     .status-bar {
       min-height: 28px;
-      padding: 3px 12px;
+      padding: 4px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      font-size: 12px;
-      font-weight: 600;
-      background: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      background: inherit;
       position: sticky;
       top: 0;
-      z-index: 15;
+      z-index: 20;
     }
-    .status-left, .status-right {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      min-width: 0;
-    }
-    .notif-strip {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      font-size: 11px;
-      max-width: 175px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-    .status-left svg, .status-right svg,
-    .status-left img, .status-right img,
-    body.screenshot-mode .status-left svg,
-    body.screenshot-mode .status-right svg {
-      width: 13px !important;
-      height: 12px !important;
-      max-width: 13px !important;
-      max-height: 12px !important;
-      flex-shrink: 0;
-    }
-    .bars, body.screenshot-mode .bars {
+    .status-left, .status-right { display: flex; align-items: center; gap: 5px; min-width: 0; }
+    .notif-icons { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; white-space: nowrap; }
+    .bars, body.clean-view .bars {
       display: inline-flex;
       align-items: flex-end;
       gap: 1.5px;
-      height: 10px;
+      height: 11px;
     }
-    .bars i, body.screenshot-mode .bars i {
+    .bars i, body.clean-view .bars i {
       display: block;
-      width: 2px;
-      background: #141714;
+      width: 2.2px;
+      background: currentColor;
       border-radius: 1px;
     }
     .bars i.off { opacity: 0.25; }
-    .bat-wrap { display: inline-flex; align-items: center; gap: 2px; font-size: 11px; }
-    .bat-bolt { font-size: 10px; line-height: 1; color: #0a8a38; font-weight: 800; }
+    .bat-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      font-size: 11px;
+    }
+    .bat-box.horiz { flex-direction: row; }
+    .bat-box.vert { flex-direction: row; }
+    .bat-cell {
+      width: 10px;
+      height: 13px;
+      border: 1.3px solid currentColor;
+      border-radius: 2px;
+      padding: 1px;
+      display: flex;
+      align-items: flex-end;
+    }
+    .bat-cell.horiz { width: 16px; height: 10px; align-items: stretch; }
+    .bat-fill { width: 100%; background: currentColor; }
+    .bat-cell.horiz .bat-fill { height: 100%; }
 
     .yt-top {
       height: 44px;
@@ -170,27 +198,47 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      background: #fff;
+      background: inherit;
       flex-shrink: 0;
     }
     .yt-logo { display: flex; align-items: center; gap: 6px; font-weight: 800; font-size: 18px; letter-spacing: -0.5px; }
     .yt-badge { background: var(--accent); color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 5px; }
 
-    .player-wrap { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000; overflow: hidden; flex-shrink: 0; }
-    .player-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .player-wrap iframe { width: 100%; height: 100%; border: 0; display: block; }
-    .time-pill {
-      position: absolute; left: 8px; bottom: 8px;
-      background: rgba(0,0,0,0.78); color: #fff;
-      font-size: 11px; font-weight: 600; padding: 2px 6px; border-radius: 4px;
-      pointer-events: none;
+    .player-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000;
+      overflow: hidden;
+      flex-shrink: 0;
     }
+    .player-wrap img, .player-wrap iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      object-fit: cover;
+      display: block;
+    }
+    .player-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      padding: 8px;
+      background: linear-gradient(transparent 55%, rgba(0,0,0,0.72));
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .player-overlay.click-through { pointer-events: none; }
+    .player-overlay.hidden { display: none; }
     .progress-track { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(255,255,255,0.35); pointer-events: none; }
     .progress-fill { height: 100%; background: var(--accent); width: 35%; }
 
-    .video-meta { padding: 10px 12px 8px; border-bottom: 1px solid #eceeed; flex-shrink: 0; }
-    .video-title { font-size: 14px; font-weight: 700; line-height: 1.35; margin-bottom: 3px; }
-    .video-sub { font-size: 11px; color: var(--muted); }
+    .video-meta { padding: 10px 12px 6px; border-bottom: 1px solid rgba(128,128,128,0.18); }
+    .video-title { font-size: 15px; font-weight: 700; line-height: 1.35; white-space: normal; overflow-wrap: anywhere; }
+    .video-sub { font-size: 11px; color: var(--muted); margin-top: 3px; white-space: normal; }
 
     .channel-row {
       display: flex;
@@ -198,302 +246,278 @@
       justify-content: space-between;
       gap: 8px;
       padding: 8px 12px;
-      border-bottom: 1px solid #eceeed;
-      flex-shrink: 0;
+      border-bottom: 1px solid rgba(128,128,128,0.18);
     }
     .channel-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .avatar {
+      width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0;
+      display: grid; place-items: center; color: #fff; font-size: 12px; font-weight: 700;
+    }
     .sub-pill {
       background: #141714;
       color: #fff;
       border: none;
       border-radius: 999px;
-      padding: 5px 12px;
+      padding: 6px 12px;
       font-size: 11px;
       font-weight: 700;
       flex-shrink: 0;
     }
-
     .action-strip {
       display: flex;
       gap: 6px;
       padding: 8px 12px;
       overflow-x: auto;
-      border-bottom: 1px solid #eceeed;
-      flex-shrink: 0;
+      border-bottom: 1px solid rgba(128,128,128,0.18);
     }
     .chip-btn {
-      background: #f2f4f2;
+      background: rgba(128,128,128,0.14);
       border: none;
       border-radius: 999px;
       padding: 5px 10px;
       font-size: 11px;
-      font-weight: 600;
       white-space: nowrap;
       flex-shrink: 0;
     }
-
     .comment-card {
       margin: 8px 12px 4px;
       padding: 8px 10px;
-      background: #f4f6f4;
+      background: rgba(128,128,128,0.11);
       border-radius: 10px;
       display: flex;
       flex-direction: column;
       gap: 5px;
-      flex-shrink: 0;
     }
-    .comment-head { font-size: 11px; font-weight: 700; }
-    .comment-body { display: flex; align-items: center; gap: 8px; font-size: 11px; color: #222; }
-    .comment-avatar {
-      width: 22px; height: 22px; border-radius: 50%;
-      background: #7b4ce2; color: #fff; font-size: 10px; font-weight: 700;
-      display: grid; place-items: center; flex-shrink: 0;
+    .comment-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(128,128,128,0.13);
+      font-size: 11px;
+      color: var(--muted);
     }
 
-    .feed { padding: 10px 12px 72px; display: flex; flex-direction: column; gap: 14px; }
+    .feed { padding: 10px 12px 24px; display: flex; flex-direction: column; gap: 14px; }
     .feed-item { display: flex; flex-direction: column; gap: 6px; }
     .feed-thumb { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; background: #181a18; }
     .feed-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .feed-dur {
       position: absolute; right: 6px; bottom: 6px;
-      background: rgba(0,0,0,0.8); color: #fff; font-size: 10px; padding: 2px 5px; border-radius: 4px;
+      background: rgba(0,0,0,0.82); color: #fff; font-size: 10px; padding: 2px 5px; border-radius: 4px;
     }
-    .feed-dur.live { background: var(--accent); font-weight: 700; }
     .feed-row { display: flex; gap: 10px; align-items: flex-start; }
-    .avatar {
-      width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0;
-      display: grid; place-items: center; color: #fff; font-size: 12px; font-weight: 700;
-    }
-    .feed-title { font-size: 13px; font-weight: 600; line-height: 1.3; }
+    .feed-title { font-size: 13px; font-weight: 600; line-height: 1.35; white-space: normal; overflow-wrap: anywhere; }
     .feed-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
 
-    .bottom-nav {
-      position: sticky; bottom: 0; height: 50px; background: #fff;
-      border-top: 1px solid #eceeed; display: grid; grid-template-columns: repeat(5, 1fr);
-      align-items: center; text-align: center; font-size: 10px; z-index: 15; flex-shrink: 0;
+    .sys-nav {
+      position: sticky;
+      bottom: 0;
+      z-index: 20;
+      background: inherit;
+      border-top: 1px solid rgba(128,128,128,0.18);
+      flex-shrink: 0;
+    }
+    .yt-nav {
+      height: 48px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      align-items: center;
+      text-align: center;
+      font-size: 10px;
+    }
+    .android-3btn {
+      height: 26px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      align-items: center;
+      text-align: center;
+      font-size: 12px;
+      background: rgba(0,0,0,0.05);
+    }
+    .gesture-bar {
+      height: 20px;
+      display: grid;
+      place-items: center;
+    }
+    .gesture-bar i {
+      display: block;
+      width: 108px;
+      height: 4px;
+      border-radius: 999px;
+      background: currentColor;
+      opacity: 0.55;
     }
 
-    body.theme-dark {
-      --bg: #14171a;
-      --panel: #1d2126;
-      --border: #303740;
-      --text: #f1f5f9;
-      --muted: #9aa5b1;
-    }
-    body.theme-dark button,
-    body.theme-dark select,
-    body.theme-dark input,
-    body.theme-dark textarea {
-      background: #14181d;
-      color: #f1f5f9;
-      border-color: #303740;
-    }
-    body.theme-dark button.primary {
-      background: var(--accent);
-      color: #fff;
-      border-color: var(--accent);
-    }
-    body.theme-dark .phone-screen,
-    body.theme-dark .status-bar,
-    body.theme-dark .yt-top,
-    body.theme-dark .channel-row,
-    body.theme-dark .action-strip,
-    body.theme-dark .bottom-nav {
+    .phone-screen.dark {
       background: #0f0f0f;
       color: #f1f1f1;
-      border-color: #272727;
+      --muted: #aaaaaa;
     }
-    body.theme-dark .chip-btn { background: #272727; color: #f1f1f1; }
-    body.theme-dark .comment-card { background: #1e1e1e; color: #e5e7eb; }
-    body.theme-dark .comment-body { color: #e5e7eb; }
-    body.theme-dark .bars i,
-    body.theme-dark .status-left svg path,
-    body.theme-dark .status-right svg path {
-      background: #f1f1f1;
-      stroke: #f1f1f1;
-    }
-    body.theme-oled .phone-screen,
-    body.theme-oled .status-bar,
-    body.theme-oled .yt-top,
-    body.theme-oled .bottom-nav {
-      background: #000000;
-      color: #ffffff;
-    }
+    body.clean-view .sidebar { display: none; }
+    body.clean-view .app { grid-template-columns: 1fr; }
+    body.clean-view .stage { padding: 4px; min-height: 100vh; }
 
-    body.screenshot-mode .sidebar { display: none; }
-    body.screenshot-mode .app { grid-template-columns: 1fr; }
-    body.screenshot-mode .stage { padding: 4px; min-height: 100vh; }
-
-    @media (max-width: 820px) {
+    @media (max-width: 860px) {
       .app { grid-template-columns: 1fr; }
-      .phone-frame { max-width: 100%; }
     }
   </style>
 </head>
 <body>
 <div class="app">
   <aside class="sidebar">
-    <div class="brand">pocket / MOBILE VIEW STUDIO</div>
-    <div class="btn-row">
-      <button class="primary" id="randBtn">Randomize (R / F5)</button>
-      <button id="shotBtn">Screenshot Mode</button>
-    </div>
-    <div class="btn-row">
-      <button id="resetHistBtn">Reset Pool</button>
-      <button id="saveHtmlBtn">Save Snapshot</button>
-    </div>
-    <div class="meta-note" id="poolStats">Unique pool: 0 · Seed #1</div>
+    <button class="btn-rand" id="randAllBtn">Randomize All (R)</button>
 
-    <div class="card">
-      <div class="card-title">Country & Country Clock</div>
-      <select id="countrySelect">
-        <option value="PY">Paraguay (Asunción)</option>
-        <option value="MX">Mexico (Ciudad de México)</option>
-        <option value="MA">Morocco (Casablanca)</option>
-        <option value="DO">Dominican Republic (Santo Domingo)</option>
-        <option value="ES">Spain (Madrid)</option>
-      </select>
-      <div class="btn-row">
-        <button id="shiftMinus">-1m</button>
-        <button id="shiftPlus">+2m</button>
-      </div>
+    <div class="btn-row">
+      <button id="deviceModeBtn">Device Mode: On</button>
+      <button class="dark-btn" id="cleanViewBtn">Clean View (F1)</button>
+    </div>
+
+    <label class="check-row">
+      <input type="checkbox" id="autoRandCheck" checked />
+      <span>Auto-randomize on FS (Refresh)</span>
+    </label>
+
+    <div class="btn-row">
+      <button id="saveJsonBtn">Save Config (.json)</button>
+      <button id="saveSnapBtn">Save Snapshot (.html)</button>
     </div>
 
     <div class="card">
-      <div class="card-title">Phone Presets (Multi-Device)</div>
+      <div class="card-head" id="presetHeading">SPAIN PHONE PRESETS</div>
       <select id="presetSelect">
-        <optgroup label="Samsung Galaxy">
-          <option value="360x800">Galaxy A15 / A16 (360×800)</option>
-          <option value="384x854">Galaxy A35 (384×854)</option>
-          <option value="390x844" selected>Galaxy A55 / A56 (390×844)</option>
-          <option value="412x915">Galaxy S23 / S24 / S25 (412×915)</option>
-          <option value="412x892">Galaxy S24 / S25 Ultra (412×892)</option>
-          <option value="360x780">Galaxy Z Flip (360×780)</option>
-        </optgroup>
-        <optgroup label="iPhone">
-          <option value="375x812">iPhone Mini / SE / 13 Mini (375×812)</option>
-          <option value="390x844">iPhone 13 / 14 / 15 / 16 (390×844)</option>
-          <option value="393x852">iPhone 14 Pro / 15 Pro / 16 Pro (393×852)</option>
-          <option value="428x926">iPhone 13 / 14 Pro Max (428×926)</option>
-          <option value="430x932">iPhone 15 / 16 Plus & Pro Max (430×932)</option>
-          <option value="440x956">iPhone 16 Pro Max (440×956)</option>
-        </optgroup>
-        <optgroup label="Google Pixel">
-          <option value="412x915">Pixel 7 / 8 / 9 (412×915)</option>
-          <option value="412x923">Pixel 8 Pro / 9 Pro (412×923)</option>
-          <option value="384x854">Pixel 7a / 8a (384×854)</option>
-        </optgroup>
-        <optgroup label="Xiaomi / Redmi / POCO">
-          <option value="393x873">Redmi Note 13 / 14 (393×873)</option>
-          <option value="360x800">Redmi Compact (360×800)</option>
-          <option value="412x915">Xiaomi 14 / 15 (412×915)</option>
-          <option value="400x888">POCO X6 / F6 (400×888)</option>
-        </optgroup>
-        <optgroup label="OPPO / Vivo / Realme / OnePlus">
-          <option value="360x800">OPPO A56 / A Series (360×800)</option>
-          <option value="400x890">OPPO Find X / Reno (400×890)</option>
-          <option value="384x854">Vivo Y / V Series (384×854)</option>
-          <option value="390x844">Realme GT / Number (390×844)</option>
-          <option value="412x915">OnePlus 12 / 13 (412×915)</option>
-        </optgroup>
-        <optgroup label="Huawei / Honor / Nothing">
-          <option value="360x780">Huawei P50 Pro / Mate (360×780)</option>
-          <option value="400x888">Honor Magic (400×888)</option>
-          <option value="390x844">Nothing Phone (1 / 2 / 3) (390×844)</option>
-        </optgroup>
-        <optgroup label="Custom">
-          <option value="custom">Custom (W×H)</option>
-        </optgroup>
+        <option value="412x915">Samsung Galaxy A55 (412×915 · Punch)</option>
+        <option value="390x844">iPhone 14 / 15 / 16 (390×844)</option>
+        <option value="393x852">iPhone 16 Pro (393×852)</option>
+        <option value="430x932">iPhone 16 Pro Max (430×932)</option>
+        <option value="360x800">Samsung Galaxy A15 (360×800)</option>
+        <option value="412x892">Samsung Galaxy S24 Ultra (412×892)</option>
+        <option value="412x923">Google Pixel 9 Pro (412×923)</option>
+        <option value="393x873">Redmi Note 14 (393×873)</option>
       </select>
-      <div class="btn-row" id="customPresetRow" style="display:none;">
-        <input id="customW" type="number" min="300" max="600" value="390" placeholder="W" />
-        <input id="customH" type="number" min="500" max="1200" value="844" placeholder="H" />
+      <div class="seg-group">
+        <button id="osAndroidBtn" class="active">Android</button>
+        <button id="osIosBtn">iOS</button>
+      </div>
+      <label class="check-row">
+        <input type="checkbox" id="threeBtnCheck" />
+        <span>Android 3-button nav (else gesture pill)</span>
+      </label>
+      <div class="btn-row" style="grid-template-columns: 1fr 1fr 1.3fr;">
+        <button id="themeLightBtn" class="active-seg">Light</button>
+        <button id="themeDarkBtn">Dark</button>
+        <select id="countrySelect">
+          <option value="ES" selected>Español</option>
+          <option value="PY">Paraguay</option>
+          <option value="MX">México</option>
+          <option value="MA">Maroc</option>
+          <option value="DO">Rep. Dom.</option>
+        </select>
       </div>
     </div>
 
     <div class="card">
-      <div class="card-title">Theme (T) & Playback</div>
-      <select id="themeSelect">
-        <option value="light">Light (Default)</option>
-        <option value="dark">Dark Mode</option>
-        <option value="amoled">OLED Black</option>
+      <div class="card-head">
+        <span>COUNTRY LIVE CLOCK</span>
+        <label class="check-row"><input type="checkbox" id="clock24Check" checked /> 24h</label>
+      </div>
+      <select id="tzSelect">
+        <option value="Europe/Madrid" selected>Spain (Madrid)</option>
+        <option value="America/Asuncion">Paraguay (Asunción)</option>
+        <option value="America/Mexico_City">Mexico (CDMX)</option>
+        <option value="Africa/Casablanca">Morocco (Casablanca)</option>
+        <option value="America/Santo_Domingo">Dominican Republic</option>
       </select>
+      <div class="btn-row-4">
+        <button data-shift="-15">-15m</button>
+        <button data-shift="-1">-1m</button>
+        <button data-shift="1">+1m</button>
+        <button data-shift="15">+15m</button>
+      </div>
       <div class="btn-row">
-        <button id="togglePlayBtn">Play Embed</button>
-        <button id="stopPlayBtn">Thumb Only</button>
+        <button id="randOffsetBtn">Rand ±</button>
+        <button id="resetLiveBtn">Reset Live</button>
+      </div>
+      <div class="offset-row">
+        <span id="offsetLabel">Offset · 0m</span>
       </div>
     </div>
 
     <div class="card">
-      <div class="card-title">Status Bar, Notifications & Charging</div>
-      <input id="notifInput" placeholder="Notifications (e.g. 💬 2 · ✉ 1)" value="💬 2 · ✉ 1" />
+      <div class="card-head">
+        <span>BATTERY STYLE &amp; %</span>
+        <span id="batPctLabel">22%</span>
+      </div>
+      <select id="batStyleSelect">
+        <option value="vert" selected>Vertical</option>
+        <option value="horiz">Horizontal</option>
+      </select>
+      <input type="range" id="batRange" min="1" max="100" value="22" />
+
+      <div class="card-head">SIGNAL &amp; NETWORK</div>
       <div class="btn-row">
+        <select id="signalSelect">
+          <option value="1">1 Bar</option>
+          <option value="2" selected>2 Bars</option>
+          <option value="3">3 Bars</option>
+          <option value="4">4 Bars</option>
+        </select>
         <select id="netSelect">
           <option value="5G">5G</option>
-          <option value="4G">4G</option>
+          <option value="4G" selected>4G</option>
           <option value="LTE">LTE</option>
           <option value="Wi-Fi">Wi-Fi</option>
         </select>
-        <select id="signalStrength">
-          <option value="4">Signal: 4/4</option>
-          <option value="3">Signal: 3/4</option>
-          <option value="2">Signal: 2/4</option>
-          <option value="1">Signal: 1/4</option>
-        </select>
       </div>
-      <input type="range" id="batteryRange" min="5" max="100" value="78" />
-      <div class="btn-row">
-        <label class="inline-check"><input type="checkbox" id="chargingCheck" /> Charging (⚡)</label>
-        <label class="inline-check"><input type="checkbox" id="wifiCheck" checked /> Wi-Fi icon</label>
-      </div>
-      <div class="btn-row-3">
-        <button id="drainBtn">-5% Drain</button>
-        <button id="chargeStepBtn">+10% Charge</button>
-        <button id="syncBarBtn">Auto Bar</button>
+      <label class="check-row"><input type="checkbox" id="dualSimCheck" /> Dual SIM indicators</label>
+      <div class="check-grid">
+        <label class="check-row"><input type="checkbox" id="nWa" /> WhatsApp</label>
+        <label class="check-row"><input type="checkbox" id="nTg" /> Telegram</label>
+        <label class="check-row"><input type="checkbox" id="nGm" checked /> Gmail</label>
+        <label class="check-row"><input type="checkbox" id="nDc" checked /> Discord</label>
+        <label class="check-row"><input type="checkbox" id="nIg" checked /> Instagram</label>
       </div>
     </div>
 
     <div class="card">
-      <div class="card-title">YouTube URL / Static Image Override</div>
-      <input id="customTitle" placeholder="Optional main title override" />
-      <input id="staticImgUrl" placeholder="Static image URL or YouTube URL" />
-      <textarea id="customLinks" placeholder="YouTube URLs or image URLs (1 per line)"></textarea>
-      <button id="applyBtn">Apply Media</button>
+      <div class="card-head">YOUTUBE LINK / ID</div>
+      <div class="inline-load">
+        <input id="ytInput" value="https://youtu.be/ZUV0SaX1bK4" placeholder="YouTube URL or ID" />
+        <button id="loadYtBtn">Load</button>
+      </div>
+      <label class="check-row"><input type="checkbox" id="liveIframeCheck" checked /> Live Playable Video (iframe)</label>
+      <label class="check-row"><input type="checkbox" id="overlayCheck" /> Show Player Overlay (click-through)</label>
     </div>
   </aside>
 
   <main class="stage">
     <div class="phone-frame" id="phoneFrame">
-      <div class="punch-hole"></div>
       <div class="phone-screen" id="phoneScreen">
         <div class="status-bar">
           <div class="status-left">
-            <span id="clockText">12:00</span>
-            <span class="notif-strip" id="notifText">💬 2 · ✉ 1</span>
+            <span id="clockOut">21:01</span>
+            <span class="notif-icons" id="notifOut">✉ 🎮 📷</span>
           </div>
           <div class="status-right">
-            <span id="netText">5G</span>
-            <span id="wifiIcon" aria-hidden="true">
-              <svg viewBox="0 0 16 12" fill="none">
-                <path d="M1.5 4.2C5.1 0.9 10.9 0.9 14.5 4.2M4 7C6.3 5 9.7 5 12 7M6.5 9.8C7.3 9.1 8.7 9.1 9.5 9.8" stroke="#141714" stroke-width="1.6" stroke-linecap="round"/>
-              </svg>
-            </span>
-            <span class="bars" id="signalBars"></span>
-            <span class="bat-wrap">
-              <span class="bat-bolt" id="chargeBolt" style="display:none;">⚡</span>
-              <span id="batteryText">78%</span>
+            <span id="netOut">4G</span>
+            <span class="bars" id="barsOut"></span>
+            <span class="bars" id="barsSim2" style="display:none;"></span>
+            <span class="bat-box vert" id="batBox">
+              <span class="bat-cell" id="batCell"><span class="bat-fill" id="batFill"></span></span>
+              <span id="batOut">22%</span>
             </span>
           </div>
         </div>
 
         <div class="yt-top">
           <div class="yt-logo"><span class="yt-badge">▶</span><span>YouTube</span></div>
-          <span style="font-size:12px;color:#5e665d;">🔍 ⋮</span>
+          <span style="font-size:13px;opacity:0.7;">🔍 &nbsp; ⋮</span>
         </div>
 
-        <div class="player-wrap">
+        <div class="player-wrap" id="playerWrap">
           <img id="mainThumb" alt="Main video" />
-          <div class="time-pill" id="timePill">02:15 / 24:41</div>
+          <div class="player-overlay click-through hidden" id="playerOverlay">
+            <span id="overlayTime">04:12 / 24:41</span>
+            <span id="overlayQuality">HD</span>
+          </div>
           <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
         </div>
 
@@ -504,9 +528,9 @@
 
         <div class="channel-row">
           <div class="channel-left">
-            <div class="avatar" id="mainAvatar" style="background:#2d6a4f;">N</div>
+            <div class="avatar" id="mainAvatar" style="background:#334155;">M</div>
             <div>
-              <div style="font-size:12px;font-weight:700;" id="mainCreator">@Creator</div>
+              <div style="font-size:12px;font-weight:700;" id="mainChannel">@Canal</div>
               <div style="font-size:10px;color:var(--muted);" id="mainSubs">120 K suscriptores</div>
             </div>
           </div>
@@ -514,7 +538,7 @@
         </div>
 
         <div class="action-strip">
-          <button class="chip-btn" id="likeChip">👍 1,8 K</button>
+          <button class="chip-btn" id="likeBtn">👍 1,8 K</button>
           <button class="chip-btn">👎</button>
           <button class="chip-btn">↗ Compartir</button>
           <button class="chip-btn">✂ Clip</button>
@@ -522,21 +546,25 @@
         </div>
 
         <div class="comment-card">
-          <div class="comment-head" id="commentCount">Comentarios 343</div>
-          <div class="comment-body">
-            <span class="comment-avatar" id="commentAvatar">J</span>
-            <span id="commentText">No debieron pasar por ese tramo de esa manera...</span>
-          </div>
+          <div style="font-size:11px;font-weight:700;" id="commentHead">Comentarios 343</div>
+          <div class="comment-pill">Comentar...</div>
+          <div style="font-size:11px;" id="commentBody">Muy buen contenido.</div>
         </div>
 
-        <div class="feed" id="feedList"></div>
+        <div class="feed" id="feedOut"></div>
 
-        <div class="bottom-nav">
-          <div>🏠<br>Inicio</div>
-          <div>⚡<br>Shorts</div>
-          <div>⊕<br>Crear</div>
-          <div>📺<br>Suscrip.</div>
-          <div>👤<br>Tú</div>
+        <div class="sys-nav">
+          <div class="yt-nav">
+            <div>🏠<br>Inicio</div>
+            <div>⚡<br>Shorts</div>
+            <div>⊕<br>Crear</div>
+            <div>📺<br>Suscrip.</div>
+            <div>👤<br>Tú</div>
+          </div>
+          <div class="android-3btn" id="android3Btn" style="display:none;">
+            <span>◀</span><span>◯</span><span>▢</span>
+          </div>
+          <div class="gesture-bar" id="gestureBar"><i></i></div>
         </div>
       </div>
     </div>
@@ -544,62 +572,24 @@
 </div>
 
 <script>
-const COUNTRIES = {
-  PY: {
-    tz: "America/Asuncion",
-    topics: ["⚠️ PARAGUAY nos puso al límite por la RUTA", "Receta regional PY", "Ruta Chaco Boreal", "Mercado Asunción", "Tereré y campo", "Música guaraní"],
-    creators: ["Nomaduwana", "CocinaPY", "RutaGuaraní", "CampoVivoPY", "CrónicasPY"],
-    comments: ["No debieron pasar por ese tramo de esa manera...", "Qué buen recorrido por el Chaco.", "Tremenda ruta en Paraguay."]
-  },
-  MX: {
-    tz: "America/Mexico_City",
-    topics: ["Callejón CDMX", "Cocina Oaxaca", "Pueblos Mágicos", "Mercado local", "Viaje en tren"],
-    creators: ["SaboresMX", "RutaMexicana", "DiarioCDMX", "TierraVivaMX", "FondaSur"],
-    comments: ["La comida de Oaxaca nunca falla.", "Buenísimo el recorrido por el centro."]
-  },
-  MA: {
-    tz: "Africa/Casablanca",
-    topics: ["Medina Marrakech", "Cuisine Marocaine", "Atlas Trek", "Souk Casablanca", "Côte Atlantique"],
-    creators: ["VoyageMaroc", "SaveursAtlas", "CarnetMaghreb", "EscapadeMA", "AtelierMarrakech"],
-    comments: ["Superbe balade dans la médina.", "Les couleurs du marché sont incroyables."]
-  },
-  DO: {
-    tz: "America/Santo_Domingo",
-    topics: ["Playa Samaná", "Comida Criolla RD", "Zona Colonial", "Campo Cibao", "Ritmo Caribe"],
-    creators: ["RutaRD", "SaborCaribe", "IslaVivaDO", "DiarioQuisqueya", "CostaRD"],
-    comments: ["Qué belleza de playa en Samaná.", "Tremendo ambiente en la Zona Colonial."]
-  },
-  ES: {
-    tz: "Europe/Madrid",
-    topics: ["Ruta Andalucía", "Tapas Norte", "Pueblos Blancos", "Mercado Central", "Camino Rural"],
-    creators: ["ViajerosES", "MesaIbérica", "RutasEspaña", "CrónicaSur", "CalleMayor"],
-    comments: ["Muy buena ruta por los pueblos blancos.", "Me encanta este tramo del camino."]
-  }
+const POOLS = {
+  ES: { label: "SPAIN", topics: ["Ruta por Madrid y alrededores", "Cocina tradicional española", "Pueblos blancos de Andalucía", "Mercado central en directo"], creators: ["ViajerosES", "MesaIbérica", "DiarioMadrid", "RutasSur"] },
+  PY: { label: "PARAGUAY", topics: ["Receta regional en Asunción", "Ruta por el Chaco Boreal", "Costanera y mercado local"], creators: ["CocinaPY", "RutaGuaraní", "CrónicasPY"] },
+  MX: { label: "MEXICO", topics: ["Callejones de CDMX", "Sabores de Oaxaca", "Pueblos Mágicos"], creators: ["SaboresMX", "DiarioCDMX", "TierraMX"] },
+  MA: { label: "MOROCCO", topics: ["Medina de Marrakech", "Cuisine marocaine", "Atlas trek"], creators: ["VoyageMaroc", "SaveursAtlas", "CarnetMA"] },
+  DO: { label: "DOMINICAN REP.", topics: ["Playas de Samaná", "Comida criolla RD", "Zona Colonial"], creators: ["RutaRD", "SaborCaribe", "IslaVivaDO"] }
 };
 
-const STORAGE_KEY = "mvs_unique_pool_v4";
-function safeReadSeen() {
-  try {
-    const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-    return new Set(Array.isArray(raw) ? raw : []);
-  } catch {
-    return new Set();
-  }
-}
-
 const state = {
-  country: "PY",
-  seed: Number(localStorage.getItem("mvs_seed") || 1) || 1,
+  seed: 1,
   offsetMin: 0,
-  durationSec: 1481,
-  currentSec: 135,
-  customTitle: "",
-  staticImgUrl: "",
-  customLines: [],
-  subscribed: true,
-  liked: false,
-  playingEmbed: false,
-  seen: safeReadSeen()
+  os: "android",
+  theme: "light",
+  deviceMode: true,
+  cleanView: false,
+  ytId: "ZUV0SaX1bK4",
+  currentSec: 252,
+  durationSec: 1481
 };
 
 function mulberry32(a) {
@@ -611,318 +601,243 @@ function mulberry32(a) {
   };
 }
 
-function fmtDur(sec) {
+function parseYtId(val) {
+  const s = (val || "").trim();
+  const m = s.match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([A-Za-z0-9_-]{6,})/);
+  if (m) return m[1];
+  return /^[A-Za-z0-9_-]{6,}$/.test(s) ? s : "ZUV0SaX1bK4";
+}
+
+function fmtTime(sec) {
   const m = Math.floor(sec / 60);
   const s = Math.floor(sec % 60);
   return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
 }
 
-function extractYtId(url) {
-  if (!url) return "";
-  const m = url.match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([A-Za-z0-9_-]{6,})/);
-  return m ? m[1] : "";
-}
-
-function resolveMediaUrl(raw, fallbackTag) {
-  const trimmed = (raw || "").trim();
-  if (!trimmed) return `https://picsum.photos/seed/${encodeURIComponent(fallbackTag)}/640/360`;
-  const ytId = extractYtId(trimmed);
-  if (ytId) return `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg`;
-  if (/^https?:\/\//i.test(trimmed)) return trimmed;
-  return `https://picsum.photos/seed/${encodeURIComponent(fallbackTag)}/640/360`;
-}
-
-function saveSeen() {
+function loadUrlParams() {
   try {
-    const arr = Array.from(state.seen).slice(-6000);
-    state.seen = new Set(arr);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(arr));
-    localStorage.setItem("mvs_seed", String(state.seed));
+    const p = new URLSearchParams(location.search);
+    if (p.get("country") && POOLS[p.get("country")]) {
+      document.getElementById("countrySelect").value = p.get("country");
+    }
+    if (p.get("preset")) document.getElementById("presetSelect").value = p.get("preset");
+    if (p.get("v")) {
+      state.ytId = parseYtId(p.get("v"));
+      document.getElementById("ytInput").value = `https://youtu.be/${state.ytId}`;
+    }
+    if (p.get("theme") === "dark") state.theme = "dark";
+    if (p.get("clean") === "1") state.cleanView = true;
+    if (p.get("auto") === "0") document.getElementById("autoRandCheck").checked = false;
   } catch {}
 }
 
-function buildItem(rng, countryCode, idx, globalSeed) {
-  const cfg = COUNTRIES[countryCode] || COUNTRIES.PY;
-  const topic = cfg.topics[Math.floor(rng() * cfg.topics.length)];
-  const creator = cfg.creators[Math.floor(rng() * cfg.creators.length)];
-  const ep = Math.floor(1 + rng() * 99999);
-  const viewsK = Math.floor(12 + rng() * 980);
-  const days = Math.floor(1 + rng() * 360);
-  const dur = Math.floor(180 + rng() * 2400);
-  const isLive = idx === 3 && (globalSeed % 4 === 0);
-  const sig = `${countryCode}-${globalSeed}-${idx}-${ep}-${Math.floor(rng() * 10000)}`;
-  const customLine = state.customLines.length ? state.customLines[idx % state.customLines.length] : "";
-  const thumb = resolveMediaUrl(customLine, sig);
-  const hue = Math.floor(rng() * 360);
-
-  return {
-    sig,
-    title: `${topic} · Ep. ${ep} (${countryCode})`,
-    creator: `@${creator}`,
-    sub: `${viewsK} K vistas · hace ${days} d`,
-    durText: isLive ? "• LIVE" : fmtDur(dur),
-    isLive,
-    thumb,
-    avatarBg: `hsl(${hue} 65% 42%)`,
-    avatarLetter: creator[0].toUpperCase()
-  };
-}
-
-function renderStatus() {
-  const cfg = COUNTRIES[state.country] || COUNTRIES.PY;
-  const now = new Date(Date.now() + state.offsetMin * 60000);
-  try {
-    document.getElementById("clockText").textContent = new Intl.DateTimeFormat("en-GB", {
-      timeZone: cfg.tz, hour: "2-digit", minute: "2-digit"
-    }).format(now);
-  } catch {
-    document.getElementById("clockText").textContent = "12:00";
-  }
-
-  document.getElementById("notifText").textContent = document.getElementById("notifInput").value.trim();
-  const bat = Number(document.getElementById("batteryRange").value);
-  const charging = document.getElementById("chargingCheck").checked;
-  document.getElementById("batteryText").textContent = `${bat}%`;
-  document.getElementById("chargeBolt").style.display = charging ? "inline" : "none";
-  document.getElementById("netText").textContent = document.getElementById("netSelect").value;
-  document.getElementById("wifiIcon").style.display = document.getElementById("wifiCheck").checked ? "inline-flex" : "none";
-
-  const activeBars = Number(document.getElementById("signalStrength").value) || 4;
-  document.getElementById("signalBars").innerHTML = [4, 7, 10, 12].map((h, i) =>
-    `<i class="${i < activeBars ? "" : "off"}" style="height:${h}px"></i>`
+function renderBars(el, count) {
+  el.innerHTML = [4, 7, 10, 12].map((h, i) =>
+    `<i class="${i < count ? "" : "off"}" style="height:${h}px"></i>`
   ).join("");
 }
 
-function randomizeStatusOnSeed() {
-  const nets = ["5G", "4G", "LTE", "Wi-Fi"];
-  const netEl = document.getElementById("netSelect");
-  const sigEl = document.getElementById("signalStrength");
-  const batEl = document.getElementById("batteryRange");
-  const chgEl = document.getElementById("chargingCheck");
+function renderClockAndBar() {
+  try {
+    const tz = document.getElementById("tzSelect").value;
+    const h24 = document.getElementById("clock24Check").checked;
+    const now = new Date(Date.now() + state.offsetMin * 60000);
+    document.getElementById("clockOut").textContent = new Intl.DateTimeFormat(h24 ? "en-GB" : "en-US", {
+      timeZone: tz, hour: "2-digit", minute: "2-digit", hour12: !h24
+    }).format(now);
+    document.getElementById("offsetLabel").textContent = `Offset · ${state.offsetMin}m`;
 
-  if (netEl && !netEl.dataset.manual) netEl.value = nets[state.seed % nets.length];
-  if (sigEl && !sigEl.dataset.manual) sigEl.value = String(1 + (state.seed % 4));
-  if (batEl && !batEl.dataset.manual) batEl.value = String(18 + ((state.seed * 13) % 80));
-  if (chgEl && !chgEl.dataset.manual) chgEl.checked = (state.seed % 5 === 0);
+    const notifs = [];
+    if (document.getElementById("nWa").checked) notifs.push("💬");
+    if (document.getElementById("nTg").checked) notifs.push("✈");
+    if (document.getElementById("nGm").checked) notifs.push("✉");
+    if (document.getElementById("nDc").checked) notifs.push("🎮");
+    if (document.getElementById("nIg").checked) notifs.push("📷");
+    document.getElementById("notifOut").textContent = notifs.join(" ");
+
+    document.getElementById("netOut").textContent = document.getElementById("netSelect").value;
+    const sig = Number(document.getElementById("signalSelect").value) || 2;
+    renderBars(document.getElementById("barsOut"), sig);
+    const sim2 = document.getElementById("barsSim2");
+    sim2.style.display = document.getElementById("dualSimCheck").checked ? "inline-flex" : "none";
+    renderBars(sim2, Math.max(1, (sig % 4) + 1));
+
+    const pct = Number(document.getElementById("batRange").value) || 22;
+    document.getElementById("batPctLabel").textContent = `${pct}%`;
+    document.getElementById("batOut").textContent = `${pct}%`;
+    const style = document.getElementById("batStyleSelect").value;
+    const cell = document.getElementById("batCell");
+    const fill = document.getElementById("batFill");
+    cell.className = style === "horiz" ? "bat-cell horiz" : "bat-cell";
+    if (style === "horiz") {
+      fill.style.width = `${pct}%`;
+      fill.style.height = "100%";
+    } else {
+      fill.style.width = "100%";
+      fill.style.height = `${pct}%`;
+    }
+  } catch {}
 }
 
-function applyPreset() {
-  const el = document.getElementById("presetSelect");
-  const customRow = document.getElementById("customPresetRow");
-  let w = 390, h = 844;
+function renderChrome() {
+  const cCode = document.getElementById("countrySelect").value;
+  const pool = POOLS[cCode] || POOLS.ES;
+  document.getElementById("presetHeading").textContent = `${pool.label} PHONE PRESETS`;
 
-  if (el.value === "custom") {
-    if (customRow) customRow.style.display = "grid";
-    w = Number(document.getElementById("customW")?.value) || 390;
-    h = Number(document.getElementById("customH")?.value) || 844;
-  } else {
-    if (customRow) customRow.style.display = "none";
-    [w, h] = (el.value || "390x844").split("x").map(Number);
-  }
+  const [w, h] = (document.getElementById("presetSelect").value || "412x915").split("x").map(Number);
+  document.documentElement.style.setProperty("--frame-w", `${w || 412}px`);
+  document.documentElement.style.setProperty("--frame-h", `${h || 915}px`);
 
-  if (w && h) {
-    document.documentElement.style.setProperty("--frame-w", `${w}px`);
-    document.documentElement.style.setProperty("--frame-h", `${h}px`);
-  }
+  document.body.classList.toggle("device-off", !state.deviceMode);
+  document.getElementById("deviceModeBtn").textContent = `Device Mode: ${state.deviceMode ? "On" : "Off"}`;
+  document.body.classList.toggle("clean-view", state.cleanView);
+
+  const screen = document.getElementById("phoneScreen");
+  screen.classList.toggle("dark", state.theme === "dark");
+  document.getElementById("themeLightBtn").classList.toggle("active-seg", state.theme === "light");
+  document.getElementById("themeDarkBtn").classList.toggle("active-seg", state.theme === "dark");
+  document.getElementById("osAndroidBtn").classList.toggle("active", state.os === "android");
+  document.getElementById("osIosBtn").classList.toggle("active", state.os === "ios");
+
+  const is3Btn = state.os === "android" && document.getElementById("threeBtnCheck").checked;
+  document.getElementById("android3Btn").style.display = is3Btn ? "grid" : "none";
+  document.getElementById("gestureBar").style.display = is3Btn ? "none" : "grid";
 }
 
-function applyTheme() {
-  const mode = document.getElementById("themeSelect").value || "light";
-  document.body.classList.remove("theme-dark", "theme-oled");
-  if (mode === "dark") document.body.classList.add("theme-dark");
-  if (mode === "amoled") document.body.classList.add("theme-dark", "theme-oled");
-}
+function renderPlayer() {
+  const wrap = document.getElementById("playerWrap");
+  wrap.querySelector("iframe")?.remove();
+  const thumb = document.getElementById("mainThumb");
+  thumb.src = `https://i.ytimg.com/vi/${state.ytId}/hqdefault.jpg`;
 
-function getActiveYtId() {
-  const candidates = [state.staticImgUrl, ...(state.customLines || [])];
-  for (const raw of candidates) {
-    const id = extractYtId(raw);
-    if (id) return id;
-  }
-  return "";
-}
-
-function setPlaybackMode(play) {
-  const wrap = document.querySelector(".player-wrap");
-  if (!wrap) return;
-  const oldFrame = wrap.querySelector("iframe");
-  if (oldFrame) oldFrame.remove();
-
-  state.playingEmbed = Boolean(play);
-  const vid = getActiveYtId();
-  if (state.playingEmbed && vid) {
+  if (document.getElementById("liveIframeCheck").checked) {
     const iframe = document.createElement("iframe");
-    iframe.src = `https://www.youtube.com/embed/${vid}?autoplay=1&rel=0`;
+    iframe.src = `https://www.youtube.com/embed/${state.ytId}?rel=0`;
     iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture";
     iframe.allowFullscreen = true;
     wrap.prepend(iframe);
   }
+
+  const ov = document.getElementById("playerOverlay");
+  ov.classList.toggle("hidden", !document.getElementById("overlayCheck").checked);
+  document.getElementById("overlayTime").textContent = `${fmtTime(state.currentSec)} / ${fmtTime(state.durationSec)}`;
+  document.getElementById("progressFill").style.width = `${Math.min(96, Math.max(5, (state.currentSec / state.durationSec) * 100))}%`;
 }
 
 function randomizeAll(shiftOnly = false) {
   try {
     if (!shiftOnly) {
       state.seed += 1;
-      randomizeStatusOnSeed();
-      const step = Math.floor(15 + Math.random() * 195);
-      state.currentSec += step;
-      if (state.currentSec >= state.durationSec - 15) {
-        state.currentSec = Math.floor(20 + Math.random() * 240);
-      }
+      state.currentSec = (state.currentSec + 47) % (state.durationSec - 60);
+      document.getElementById("signalSelect").value = String(1 + (state.seed % 4));
+      document.getElementById("batRange").value = String(15 + ((state.seed * 19) % 80));
     }
 
-    const cfg = COUNTRIES[state.country] || COUNTRIES.PY;
+    const cCode = document.getElementById("countrySelect").value;
+    const pool = POOLS[cCode] || POOLS.ES;
     const rng = mulberry32(state.seed * 7919 + state.currentSec);
-    const main = buildItem(rng, state.country, 0, state.seed);
-    const mainSrc = state.staticImgUrl.trim()
-      ? resolveMediaUrl(state.staticImgUrl, main.sig)
-      : main.thumb;
 
-    document.getElementById("mainThumb").src = mainSrc;
-    document.getElementById("mainTitle").textContent = state.customTitle.trim() || main.title;
-    document.getElementById("mainSub").textContent = `${main.creator} · ${main.sub}`;
-    document.getElementById("mainCreator").textContent = main.creator;
-    document.getElementById("mainAvatar").textContent = main.avatarLetter;
-    document.getElementById("mainAvatar").style.background = main.avatarBg;
-    document.getElementById("mainSubs").textContent = `${Math.floor(40 + rng() * 900)} K suscriptores`;
-    document.getElementById("timePill").textContent = `${fmtDur(state.currentSec)} / ${fmtDur(state.durationSec)}`;
-    document.getElementById("progressFill").style.width = `${Math.min(96, Math.max(4, (state.currentSec / state.durationSec) * 100))}%`;
+    const topic = pool.topics[Math.floor(rng() * pool.topics.length)];
+    const creator = pool.creators[Math.floor(rng() * pool.creators.length)];
+    document.getElementById("mainTitle").textContent = `${topic} · #${state.seed}`;
+    document.getElementById("mainSub").textContent = `@${creator} · ${12 + Math.floor(rng() * 480)} K vistas · más`;
+    document.getElementById("mainChannel").textContent = `@${creator}`;
+    document.getElementById("mainAvatar").textContent = creator[0].toUpperCase();
+    document.getElementById("commentHead").textContent = `Comentarios ${80 + Math.floor(rng() * 600)}`;
 
-    const cCount = Math.floor(45 + rng() * 1800);
-    document.getElementById("commentCount").textContent = `Comentarios ${cCount}`;
-    document.getElementById("commentText").textContent = cfg.comments[Math.floor(rng() * cfg.comments.length)];
-
-    const feedEl = document.getElementById("feedList");
-    feedEl.innerHTML = "";
-    for (let i = 1; i <= 6; i++) {
-      let attempts = 0;
-      let item = buildItem(rng, state.country, i, state.seed + i * 97);
-      while (state.seen.has(item.sig) && attempts < 30) {
-        attempts++;
-        item = buildItem(rng, state.country, i, state.seed * 17 + attempts * 31);
-      }
-      state.seen.add(item.sig);
-
+    const feed = document.getElementById("feedOut");
+    feed.innerHTML = "";
+    for (let i = 1; i <= 4; i++) {
+      const t = pool.topics[Math.floor(rng() * pool.topics.length)];
+      const ch = pool.creators[Math.floor(rng() * pool.creators.length)];
+      const tag = `${cCode}-${state.seed}-${i}`;
       const div = document.createElement("div");
       div.className = "feed-item";
       div.innerHTML = `
         <div class="feed-thumb">
-          <img src="${item.thumb}" alt="" loading="lazy" />
-          <span class="feed-dur ${item.isLive ? "live" : ""}">${item.durText}</span>
+          <img src="https://picsum.photos/seed/${encodeURIComponent(tag)}/640/360" alt="" loading="lazy" />
+          <span class="feed-dur">${10 + i * 7}:24</span>
         </div>
         <div class="feed-row">
-          <div class="avatar" style="background:${item.avatarBg}">${item.avatarLetter}</div>
+          <div class="avatar" style="background:#374151;">${ch[0]}</div>
           <div>
-            <div class="feed-title">${item.title}</div>
-            <div class="feed-sub">${item.creator} · ${item.sub}</div>
+            <div class="feed-title">${t}</div>
+            <div class="feed-sub">@${ch} · ${25 + i * 40} K vistas</div>
           </div>
         </div>`;
-      feedEl.appendChild(div);
+      feed.appendChild(div);
     }
 
-    if (state.playingEmbed) setPlaybackMode(true);
-    saveSeen();
-    renderStatus();
-    document.getElementById("poolStats").textContent =
-      `Unique pool: ${state.seen.size} · Seed #${state.seed} · +${fmtDur(state.currentSec)}`;
+    renderChrome();
+    renderClockAndBar();
+    renderPlayer();
   } catch (err) {
-    console.error("MVS render error:", err);
+    console.error(err);
   }
 }
 
-document.getElementById("subBtn").addEventListener("click", (e) => {
-  state.subscribed = !state.subscribed;
-  e.target.textContent = state.subscribed ? "Suscrito/a" : "Suscribirse";
-  e.target.style.background = state.subscribed ? "#141714" : "#ff0033";
-});
-document.getElementById("likeChip").addEventListener("click", (e) => {
-  state.liked = !state.liked;
-  e.target.textContent = state.liked ? "👍 1,9 K" : "👍 1,8 K";
-});
-document.getElementById("randBtn").addEventListener("click", () => randomizeAll(false));
-document.getElementById("shotBtn").addEventListener("click", () => document.body.classList.toggle("screenshot-mode"));
-document.getElementById("resetHistBtn").addEventListener("click", () => {
-  state.seen.clear();
-  try { localStorage.removeItem(STORAGE_KEY); } catch {}
-  randomizeAll(false);
-});
-document.getElementById("countrySelect").addEventListener("change", (e) => {
-  state.country = e.target.value;
-  randomizeAll(false);
-});
-document.getElementById("presetSelect").addEventListener("change", applyPreset);
-document.getElementById("customW").addEventListener("input", applyPreset);
-document.getElementById("customH").addEventListener("input", applyPreset);
-document.getElementById("themeSelect").addEventListener("change", applyTheme);
-document.getElementById("togglePlayBtn").addEventListener("click", () => setPlaybackMode(true));
-document.getElementById("stopPlayBtn").addEventListener("click", () => setPlaybackMode(false));
+document.getElementById("randAllBtn").addEventListener("click", () => randomizeAll(false));
+document.getElementById("deviceModeBtn").addEventListener("click", () => { state.deviceMode = !state.deviceMode; renderChrome(); });
+document.getElementById("cleanViewBtn").addEventListener("click", () => { state.cleanView = !state.cleanView; renderChrome(); });
+document.getElementById("osAndroidBtn").addEventListener("click", () => { state.os = "android"; renderChrome(); });
+document.getElementById("osIosBtn").addEventListener("click", () => { state.os = "ios"; renderChrome(); });
+document.getElementById("themeLightBtn").addEventListener("click", () => { state.theme = "light"; renderChrome(); });
+document.getElementById("themeDarkBtn").addEventListener("click", () => { state.theme = "dark"; renderChrome(); });
 
-document.getElementById("shiftMinus").addEventListener("click", () => { state.offsetMin -= 1; renderStatus(); });
-document.getElementById("shiftPlus").addEventListener("click", () => { state.offsetMin += 2; renderStatus(); });
-document.getElementById("notifInput").addEventListener("input", renderStatus);
-document.getElementById("wifiCheck").addEventListener("change", renderStatus);
+document.querySelectorAll("[data-shift]").forEach(btn => {
+  btn.addEventListener("click", () => { state.offsetMin += Number(btn.dataset.shift); renderClockAndBar(); });
+});
+document.getElementById("randOffsetBtn").addEventListener("click", () => {
+  state.offsetMin += Math.floor((Math.random() - 0.5) * 60);
+  renderClockAndBar();
+});
+document.getElementById("resetLiveBtn").addEventListener("click", () => { state.offsetMin = 0; renderClockAndBar(); });
 
-["netSelect", "signalStrength", "batteryRange", "chargingCheck"].forEach((id) => {
-  const el = document.getElementById(id);
-  if (!el) return;
-  el.addEventListener("change", () => { el.dataset.manual = "1"; renderStatus(); });
-  el.addEventListener("input", () => { el.dataset.manual = "1"; renderStatus(); });
-});
-document.getElementById("syncBarBtn").addEventListener("click", () => {
-  ["netSelect", "signalStrength", "batteryRange", "chargingCheck"].forEach((id) => {
-    const el = document.getElementById(id);
-    if (el) delete el.dataset.manual;
-  });
-  randomizeStatusOnSeed();
-  renderStatus();
-});
-document.getElementById("drainBtn").addEventListener("click", () => {
-  const r = document.getElementById("batteryRange");
-  r.value = String(Math.max(5, Number(r.value) - 5));
-  r.dataset.manual = "1";
-  const c = document.getElementById("chargingCheck");
-  c.checked = false;
-  c.dataset.manual = "1";
-  renderStatus();
-});
-document.getElementById("chargeStepBtn").addEventListener("click", () => {
-  const r = document.getElementById("batteryRange");
-  r.value = String(Math.min(100, Number(r.value) + 10));
-  r.dataset.manual = "1";
-  const c = document.getElementById("chargingCheck");
-  c.checked = true;
-  c.dataset.manual = "1";
-  renderStatus();
+["countrySelect", "presetSelect", "threeBtnCheck", "tzSelect", "clock24Check", "batStyleSelect",
+ "batRange", "signalSelect", "netSelect", "dualSimCheck", "nWa", "nTg", "nGm", "nDc", "nIg"
+].forEach(id => {
+  document.getElementById(id).addEventListener("input", () => { renderChrome(); renderClockAndBar(); });
+  document.getElementById(id).addEventListener("change", () => { renderChrome(); renderClockAndBar(); });
 });
 
-document.getElementById("applyBtn").addEventListener("click", () => {
-  state.customTitle = document.getElementById("customTitle").value;
-  state.staticImgUrl = document.getElementById("staticImgUrl").value;
-  state.customLines = document.getElementById("customLinks").value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
-  randomizeAll(false);
+document.getElementById("loadYtBtn").addEventListener("click", () => {
+  state.ytId = parseYtId(document.getElementById("ytInput").value);
+  renderPlayer();
 });
-document.getElementById("saveHtmlBtn").addEventListener("click", () => {
-  const blob = new Blob([document.documentElement.outerHTML], { type: "text/html" });
+["liveIframeCheck", "overlayCheck"].forEach(id => {
+  document.getElementById(id).addEventListener("change", renderPlayer);
+});
+
+document.getElementById("saveJsonBtn").addEventListener("click", () => {
+  const cfg = {
+    seed: state.seed, os: state.os, theme: state.theme, ytId: state.ytId,
+    country: document.getElementById("countrySelect").value,
+    preset: document.getElementById("presetSelect").value,
+    offsetMin: state.offsetMin
+  };
   const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = `mobile-view-seed-${state.seed}.html`;
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(cfg, null, 2)], { type: "application/json" }));
+  a.download = "mobile-view-config.json";
   a.click();
 });
+document.getElementById("saveSnapBtn").addEventListener("click", () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([document.documentElement.outerHTML], { type: "text/html" }));
+  a.download = `snapshot-seed-${state.seed}.html`;
+  a.click();
+});
+
 window.addEventListener("keydown", (e) => {
   if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName)) return;
   if (e.key === "r" || e.key === "R") { e.preventDefault(); randomizeAll(false); }
-  if (e.key === "t" || e.key === "T") {
-    const sel = document.getElementById("themeSelect");
-    const order = ["light", "dark", "amoled"];
-    sel.value = order[(order.indexOf(sel.value) + 1) % order.length];
-    applyTheme();
-  }
-  if (e.key === "Escape") document.body.classList.remove("screenshot-mode");
+  if (e.key === "F1") { e.preventDefault(); state.cleanView = !state.cleanView; renderChrome(); }
 });
 
-applyPreset();
-applyTheme();
+loadUrlParams();
 randomizeAll(true);
+if (document.getElementById("autoRandCheck").checked && performance.navigation?.type === 1) {
+  randomizeAll(false);
+}
 </script>
 </body>
 </html>
