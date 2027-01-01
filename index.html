@@ -1,843 +1,436 @@
-<!doctype html>
-<html lang="en">
+<!DOCTYPE html>
+<html lang="my">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>MOBILE VIEW STUDIO</title>
-  <link rel="canonical" href="https://htunlathat-spec.github.io/mobile-view-studio65/" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YT Mobile Screenshot Generator</title>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <style>
     :root {
-      --bg: #eef0ec;
-      --panel: #ffffff;
-      --border: #d8ddd5;
-      --text: #141714;
-      --muted: #5e665d;
-      --accent: #ff0033;
-      --lime: #a3e635;
-      --frame-w: 412px;
-      --frame-h: 915px;
+      --bg: #0b0f17;
+      --panel: #131a26;
+      --border: #263246;
+      --text: #e6edf7;
+      --muted: #93a4bc;
+      --accent: #ef4444;
+      --ok: #10b981;
     }
     * { box-sizing: border-box; }
-    html, body, .app, .sidebar, .phone-frame, .phone-screen, .feed, textarea {
-      margin: 0;
-      padding: 0;
-      scrollbar-width: none;
-      -ms-overflow-style: none;
-    }
-    html::-webkit-scrollbar, body::-webkit-scrollbar, .app::-webkit-scrollbar,
-    .sidebar::-webkit-scrollbar, .phone-frame::-webkit-scrollbar,
-    .phone-screen::-webkit-scrollbar, .feed::-webkit-scrollbar,
-    textarea::-webkit-scrollbar, *::-webkit-scrollbar-button {
-      display: none !important;
-      width: 0 !important;
-      height: 0 !important;
-    }
     body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      font-family: Roboto, Arial, sans-serif;
-    }
-    .app {
       display: grid;
-      grid-template-columns: 340px 1fr;
+      grid-template-columns: 330px 1fr;
       min-height: 100vh;
     }
     .sidebar {
       background: var(--panel);
       border-right: 1px solid var(--border);
-      padding: 12px;
+      padding: 14px;
+      overflow-y: auto;
       display: flex;
       flex-direction: column;
       gap: 10px;
-      overflow-y: auto;
     }
-    .btn-rand {
+    h2 { margin: 0 0 4px; font-size: 15px; }
+    .row { display: flex; gap: 6px; align-items: center; }
+    label { font-size: 11px; color: var(--muted); display: block; margin-bottom: 3px; }
+    input, select, button {
       width: 100%;
-      background: var(--lime);
-      color: #111;
-      border: 1px solid #84cc16;
-      border-radius: 10px;
-      padding: 11px 12px;
-      font-weight: 800;
-      font-size: 13px;
-      cursor: pointer;
-    }
-    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
-    .btn-row-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
-    button, select, input, textarea {
-      font: inherit;
-      border-radius: 8px;
+      padding: 7px 9px;
+      border-radius: 7px;
       border: 1px solid var(--border);
-      background: #fff;
+      background: #0d131d;
       color: var(--text);
+      font-size: 12px;
     }
-    button { padding: 7px 8px; cursor: pointer; font-size: 11px; font-weight: 700; }
-    button.dark-btn { background: #141714; color: #fff; border-color: #141714; }
-    button.active-seg { background: #fff; border-color: #141714; box-shadow: inset 0 0 0 1px #141714; }
-    .seg-group {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      background: #eef1ec;
-      padding: 3px;
-      border-radius: 9px;
-      gap: 3px;
-    }
-    .seg-group button { border: none; background: transparent; padding: 6px; border-radius: 7px; }
-    .seg-group button.active { background: #fff; color: #111; }
-    input, select { padding: 7px 9px; font-size: 12px; width: 100%; }
-    .card {
+    button { cursor: pointer; font-weight: 600; }
+    button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    button.ok { background: var(--ok); border-color: var(--ok); color: #062116; }
+    .box {
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      font-size: 11px;
-      background: #fafbf9;
+      border-radius: 9px;
+      padding: 9px;
+      background: rgba(255,255,255,0.02);
     }
-    .card-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 10px;
-      font-weight: 800;
-      letter-spacing: 0.4px;
-      color: var(--muted);
-      text-transform: uppercase;
-    }
-    .check-row { display: flex; align-items: center; gap: 6px; font-size: 11px; cursor: pointer; }
-    .check-row input { width: auto; margin: 0; }
-    .check-grid { display: flex; flex-wrap: wrap; gap: 8px 12px; }
-    .inline-load { display: grid; grid-template-columns: 1fr auto; gap: 6px; }
-    .inline-load button { background: #141714; color: #fff; border-color: #141714; padding: 0 14px; }
-    .offset-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-
+    .chk { display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--text); }
+    .chk input { width: auto; }
     .stage {
-      display: grid;
-      place-items: center;
-      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      gap: 10px;
+    }
+    .meta { font-size: 12px; color: var(--muted); }
+
+    /* Frameless Phone Capture Target */
+    #capture {
+      width: 390px;
+      background: #0f0f0f;
+      color: #f1f1f1;
       overflow: hidden;
+      user-select: none;
     }
-    .phone-frame {
-      width: var(--frame-w);
-      height: var(--frame-h);
-      background: transparent;
-      border: none;
-      border-radius: 0;
-      padding: 0;
-      box-shadow: none;
-      position: relative;
-      display: flex;
-      flex-direction: column;
+    #capture.light {
+      background: #ffffff;
+      color: #0f0f0f;
     }
-    .phone-screen {
-      flex: 1;
-      background: #fff;
-      color: #111;
-      overflow-y: auto;
+    .status {
       display: flex;
-      flex-direction: column;
-      position: relative;
-    }
-    body.device-off .phone-frame { width: 100%; max-width: 680px; height: auto; min-height: 760px; }
-
-    /* Status bar icons stay crisp and small (12-14px) even in Clean View */
-    .status-bar {
-      min-height: 28px;
-      padding: 4px 12px;
-      display: flex;
-      align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      font-size: 11px;
-      font-weight: 700;
-      background: inherit;
-      position: sticky;
-      top: 0;
-      z-index: 20;
-    }
-    .status-left, .status-right { display: flex; align-items: center; gap: 5px; min-width: 0; }
-    .notif-icons { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; white-space: nowrap; }
-    .bars, body.clean-view .bars {
-      display: inline-flex;
-      align-items: flex-end;
-      gap: 1.5px;
-      height: 11px;
-    }
-    .bars i, body.clean-view .bars i {
-      display: block;
-      width: 2.2px;
-      background: currentColor;
-      border-radius: 1px;
-    }
-    .bars i.off { opacity: 0.25; }
-    .bat-box {
-      display: inline-flex;
       align-items: center;
-      gap: 2px;
-      font-size: 11px;
+      padding: 6px 14px;
+      font-size: 12px;
+      font-weight: 600;
     }
-    .bat-box.horiz { flex-direction: row; }
-    .bat-box.vert { flex-direction: row; }
-    .bat-cell {
-      width: 10px;
-      height: 13px;
-      border: 1.3px solid currentColor;
-      border-radius: 2px;
-      padding: 1px;
+    .notif-strip {
       display: flex;
-      align-items: flex-end;
+      gap: 5px;
+      padding: 0 14px 4px;
+      flex-wrap: wrap;
+      font-size: 10px;
+      opacity: 0.9;
     }
-    .bat-cell.horiz { width: 16px; height: 10px; align-items: stretch; }
-    .bat-fill { width: 100%; background: currentColor; }
-    .bat-cell.horiz .bat-fill { height: 100%; }
-
+    .chip {
+      background: rgba(128,128,128,0.22);
+      padding: 2px 6px;
+      border-radius: 999px;
+    }
     .yt-top {
-      height: 44px;
-      padding: 0 12px;
       display: flex;
-      align-items: center;
       justify-content: space-between;
-      background: inherit;
-      flex-shrink: 0;
+      align-items: center;
+      padding: 8px 12px;
+      border-bottom: 1px solid rgba(128,128,128,0.18);
     }
-    .yt-logo { display: flex; align-items: center; gap: 6px; font-weight: 800; font-size: 18px; letter-spacing: -0.5px; }
-    .yt-badge { background: var(--accent); color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 5px; }
-
-    .player-wrap {
+    .yt-logo { font-weight: 800; font-size: 16px; display: flex; align-items: center; gap: 6px; }
+    .yt-badge { background: #ff0000; color: #fff; padding: 2px 6px; border-radius: 5px; font-size: 11px; }
+    .player {
       position: relative;
       width: 100%;
       aspect-ratio: 16 / 9;
       background: #000;
-      overflow: hidden;
-      flex-shrink: 0;
     }
-    .player-wrap img, .player-wrap iframe {
-      width: 100%;
-      height: 100%;
-      border: 0;
-      object-fit: cover;
-      display: block;
-    }
-    .player-overlay {
+    .player img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .dur {
       position: absolute;
-      inset: 0;
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      padding: 8px;
-      background: linear-gradient(transparent 55%, rgba(0,0,0,0.72));
+      right: 6px;
+      bottom: 6px;
+      background: rgba(0,0,0,0.82);
       color: #fff;
       font-size: 11px;
-      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 4px;
     }
-    .player-overlay.click-through { pointer-events: none; }
-    .player-overlay.hidden { display: none; }
-    .progress-track { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(255,255,255,0.35); pointer-events: none; }
-    .progress-fill { height: 100%; background: var(--accent); width: 35%; }
-
-    .video-meta { padding: 10px 12px 6px; border-bottom: 1px solid rgba(128,128,128,0.18); }
-    .video-title { font-size: 15px; font-weight: 700; line-height: 1.35; white-space: normal; overflow-wrap: anywhere; }
-    .video-sub { font-size: 11px; color: var(--muted); margin-top: 3px; white-space: normal; }
-
-    .channel-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 8px 12px;
-      border-bottom: 1px solid rgba(128,128,128,0.18);
-    }
-    .channel-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .info { padding: 10px 12px; }
+    .title { font-size: 14px; font-weight: 700; line-height: 1.35; }
+    .submeta { font-size: 11px; opacity: 0.75; margin-top: 4px; }
+    .ch-row { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
     .avatar {
-      width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0;
-      display: grid; place-items: center; color: #fff; font-size: 12px; font-weight: 700;
+      width: 32px; height: 32px; border-radius: 50%;
+      background: #7c3aed; color: #fff;
+      display: grid; place-items: center; font-weight: 700; font-size: 13px;
+      flex: 0 0 auto;
     }
-    .sub-pill {
-      background: #141714;
-      color: #fff;
+    .sub-btn {
+      margin-left: auto;
+      background: rgba(128,128,128,0.22);
       border: none;
       border-radius: 999px;
       padding: 6px 12px;
       font-size: 11px;
       font-weight: 700;
-      flex-shrink: 0;
+      width: auto;
     }
-    .action-strip {
+    .actions {
       display: flex;
       gap: 6px;
-      padding: 8px 12px;
       overflow-x: auto;
-      border-bottom: 1px solid rgba(128,128,128,0.18);
+      padding: 8px 12px;
     }
-    .chip-btn {
-      background: rgba(128,128,128,0.14);
-      border: none;
-      border-radius: 999px;
+    .act {
+      background: rgba(128,128,128,0.16);
       padding: 5px 10px;
+      border-radius: 999px;
       font-size: 11px;
       white-space: nowrap;
-      flex-shrink: 0;
     }
-    .comment-card {
-      margin: 8px 12px 4px;
-      padding: 8px 10px;
-      background: rgba(128,128,128,0.11);
+    .comments {
+      margin: 0 12px 10px;
+      padding: 9px 10px;
       border-radius: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-    .comment-pill {
-      padding: 6px 12px;
-      border-radius: 999px;
-      background: rgba(128,128,128,0.13);
+      background: rgba(128,128,128,0.14);
       font-size: 11px;
-      color: var(--muted);
     }
-
-    .feed { padding: 10px 12px 24px; display: flex; flex-direction: column; gap: 14px; }
-    .feed-item { display: flex; flex-direction: column; gap: 6px; }
-    .feed-thumb { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; background: #181a18; }
-    .feed-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .feed-dur {
-      position: absolute; right: 6px; bottom: 6px;
-      background: rgba(0,0,0,0.82); color: #fff; font-size: 10px; padding: 2px 5px; border-radius: 4px;
+    .rec {
+      display: flex;
+      gap: 9px;
+      padding: 7px 12px;
+      align-items: flex-start;
     }
-    .feed-row { display: flex; gap: 10px; align-items: flex-start; }
-    .feed-title { font-size: 13px; font-weight: 600; line-height: 1.35; white-space: normal; overflow-wrap: anywhere; }
-    .feed-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
-
-    .sys-nav {
-      position: sticky;
-      bottom: 0;
-      z-index: 20;
-      background: inherit;
+    .rec-thumb {
+      position: relative;
+      width: 148px;
+      aspect-ratio: 16 / 9;
+      flex: 0 0 auto;
+      border-radius: 7px;
+      overflow: hidden;
+      background: #1f2937;
+    }
+    .rec-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .nav {
+      display: flex;
+      justify-content: space-around;
+      padding: 9px 0 11px;
       border-top: 1px solid rgba(128,128,128,0.18);
-      flex-shrink: 0;
-    }
-    .yt-nav {
-      height: 48px;
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      align-items: center;
-      text-align: center;
-      font-size: 10px;
-    }
-    .android-3btn {
-      height: 26px;
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      align-items: center;
-      text-align: center;
       font-size: 12px;
-      background: rgba(0,0,0,0.05);
-    }
-    .gesture-bar {
-      height: 20px;
-      display: grid;
-      place-items: center;
-    }
-    .gesture-bar i {
-      display: block;
-      width: 108px;
-      height: 4px;
-      border-radius: 999px;
-      background: currentColor;
-      opacity: 0.55;
-    }
-
-    .phone-screen.dark {
-      background: #0f0f0f;
-      color: #f1f1f1;
-      --muted: #aaaaaa;
-    }
-    body.clean-view .sidebar { display: none; }
-    body.clean-view .app { grid-template-columns: 1fr; }
-    body.clean-view .stage { padding: 4px; min-height: 100vh; }
-
-    @media (max-width: 860px) {
-      .app { grid-template-columns: 1fr; }
+      font-weight: 600;
     }
   </style>
 </head>
 <body>
-<div class="app">
   <aside class="sidebar">
-    <button class="btn-rand" id="randAllBtn">Randomize All (R)</button>
+    <h2>YT Mobile Generator</h2>
 
-    <div class="btn-row">
-      <button id="deviceModeBtn">Device Mode: On</button>
-      <button class="dark-btn" id="cleanViewBtn">Clean View (F1)</button>
+    <div class="box">
+      <label>YouTube URL or Video ID</label>
+      <div class="row">
+        <input id="ytInput" value="Wcbexg-kLQ0" />
+        <button class="primary" id="loadBtn" style="width:74px">Load</button>
+      </div>
     </div>
 
-    <label class="check-row">
-      <input type="checkbox" id="autoRandCheck" checked />
-      <span>Auto-randomize on FS (Refresh)</span>
-    </label>
-
-    <div class="btn-row">
-      <button id="saveJsonBtn">Save Config (.json)</button>
-      <button id="saveSnapBtn">Save Snapshot (.html)</button>
-    </div>
-
-    <div class="card">
-      <div class="card-head" id="presetHeading">SPAIN PHONE PRESETS</div>
-      <select id="presetSelect">
-        <option value="412x915">Samsung Galaxy A55 (412×915 · Punch)</option>
-        <option value="390x844">iPhone 14 / 15 / 16 (390×844)</option>
-        <option value="393x852">iPhone 16 Pro (393×852)</option>
-        <option value="430x932">iPhone 16 Pro Max (430×932)</option>
-        <option value="360x800">Samsung Galaxy A15 (360×800)</option>
-        <option value="412x892">Samsung Galaxy S24 Ultra (412×892)</option>
-        <option value="412x923">Google Pixel 9 Pro (412×923)</option>
-        <option value="393x873">Redmi Note 14 (393×873)</option>
+    <div class="box">
+      <label>Country / Timezone</label>
+      <select id="country">
+        <option value="PY|America/Asuncion|es">Paraguay (Asunción)</option>
+        <option value="DO|America/Santo_Domingo|es">Dominican Republic (Santo Domingo)</option>
+        <option value="US|America/New_York|en">United States (New York)</option>
+        <option value="JP|Asia/Tokyo|ja">Japan (Tokyo)</option>
+        <option value="MM|Asia/Yangon|my">Myanmar (Yangon)</option>
       </select>
-      <div class="seg-group">
-        <button id="osAndroidBtn" class="active">Android</button>
-        <button id="osIosBtn">iOS</button>
+
+      <div class="row" style="margin-top:7px">
+        <div style="flex:1">
+          <label>Theme</label>
+          <select id="theme">
+            <option value="dark">Dark</option>
+            <option value="light">Light</option>
+          </select>
+        </div>
+        <div style="flex:1">
+          <label>Nav Bar</label>
+          <select id="navStyle">
+            <option value="android">Android 3-Btn</option>
+            <option value="ios">iPhone Gesture</option>
+          </select>
+        </div>
       </div>
-      <label class="check-row">
-        <input type="checkbox" id="threeBtnCheck" />
-        <span>Android 3-button nav (else gesture pill)</span>
-      </label>
-      <div class="btn-row" style="grid-template-columns: 1fr 1fr 1.3fr;">
-        <button id="themeLightBtn" class="active-seg">Light</button>
-        <button id="themeDarkBtn">Dark</button>
-        <select id="countrySelect">
-          <option value="ES" selected>Español</option>
-          <option value="PY">Paraguay</option>
-          <option value="MX">México</option>
-          <option value="MA">Maroc</option>
-          <option value="DO">Rep. Dom.</option>
-        </select>
+
+      <div class="row" style="margin-top:7px">
+        <div style="flex:1">
+          <label>Signal (0-4)</label>
+          <input id="signal" type="range" min="0" max="4" value="4" />
+        </div>
+        <div style="flex:1">
+          <label>Battery %</label>
+          <input id="battery" type="range" min="5" max="100" value="84" />
+        </div>
       </div>
     </div>
 
-    <div class="card">
-      <div class="card-head">
-        <span>COUNTRY LIVE CLOCK</span>
-        <label class="check-row"><input type="checkbox" id="clock24Check" checked /> 24h</label>
-      </div>
-      <select id="tzSelect">
-        <option value="Europe/Madrid" selected>Spain (Madrid)</option>
-        <option value="America/Asuncion">Paraguay (Asunción)</option>
-        <option value="America/Mexico_City">Mexico (CDMX)</option>
-        <option value="Africa/Casablanca">Morocco (Casablanca)</option>
-        <option value="America/Santo_Domingo">Dominican Republic</option>
-      </select>
-      <div class="btn-row-4">
-        <button data-shift="-15">-15m</button>
-        <button data-shift="-1">-1m</button>
-        <button data-shift="1">+1m</button>
-        <button data-shift="15">+15m</button>
-      </div>
-      <div class="btn-row">
-        <button id="randOffsetBtn">Rand ±</button>
-        <button id="resetLiveBtn">Reset Live</button>
-      </div>
-      <div class="offset-row">
-        <span id="offsetLabel">Offset · 0m</span>
-      </div>
+    <div class="box">
+      <label>Custom Notifications (comma separated)</label>
+      <input id="notifs" value="WhatsApp, Gmail, YouTube" />
+      <label style="margin-top:7px">Channel / Profile Handle</label>
+      <input id="handle" value="@Nomadawana" />
     </div>
 
-    <div class="card">
-      <div class="card-head">
-        <span>BATTERY STYLE &amp; %</span>
-        <span id="batPctLabel">22%</span>
+    <div class="box">
+      <label class="chk"><input type="checkbox" id="autoSave" /> Auto-save PNG on Randomize (R)</label>
+      <div class="row" style="margin-top:8px">
+        <button class="ok" id="randBtn">Randomize (R)</button>
+        <button id="saveBtn">Save PNG</button>
       </div>
-      <select id="batStyleSelect">
-        <option value="vert" selected>Vertical</option>
-        <option value="horiz">Horizontal</option>
-      </select>
-      <input type="range" id="batRange" min="1" max="100" value="22" />
-
-      <div class="card-head">SIGNAL &amp; NETWORK</div>
-      <div class="btn-row">
-        <select id="signalSelect">
-          <option value="1">1 Bar</option>
-          <option value="2" selected>2 Bars</option>
-          <option value="3">3 Bars</option>
-          <option value="4">4 Bars</option>
-        </select>
-        <select id="netSelect">
-          <option value="5G">5G</option>
-          <option value="4G" selected>4G</option>
-          <option value="LTE">LTE</option>
-          <option value="Wi-Fi">Wi-Fi</option>
-        </select>
-      </div>
-      <label class="check-row"><input type="checkbox" id="dualSimCheck" /> Dual SIM indicators</label>
-      <div class="check-grid">
-        <label class="check-row"><input type="checkbox" id="nWa" /> WhatsApp</label>
-        <label class="check-row"><input type="checkbox" id="nTg" /> Telegram</label>
-        <label class="check-row"><input type="checkbox" id="nGm" checked /> Gmail</label>
-        <label class="check-row"><input type="checkbox" id="nDc" checked /> Discord</label>
-        <label class="check-row"><input type="checkbox" id="nIg" checked /> Instagram</label>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="card-head">YOUTUBE LINK / ID</div>
-      <div class="inline-load">
-        <input id="ytInput" value="https://youtu.be/ZUV0SaX1bK4" placeholder="YouTube URL or ID" />
-        <button id="loadYtBtn">Load</button>
-      </div>
-      <label class="check-row"><input type="checkbox" id="liveIframeCheck" checked /> Live Playable Video (iframe)</label>
-      <label class="check-row"><input type="checkbox" id="overlayCheck" /> Show Player Overlay (click-through)</label>
     </div>
   </aside>
 
   <main class="stage">
-    <div class="phone-frame" id="phoneFrame">
-      <div class="phone-screen" id="phoneScreen">
-        <div class="status-bar">
-          <div class="status-left">
-            <span id="clockOut">21:01</span>
-            <span class="notif-icons" id="notifOut">✉ 🎮 📷</span>
+    <div class="meta" id="counter">Generated: 0 / 5000 | Offset: +0m | Press R</div>
+    <div id="capture">
+      <div class="status">
+        <span id="clock">07:25</span>
+        <span id="statusRight">5G • 4/4 • 84%</span>
+      </div>
+      <div class="notif-strip" id="notifStrip"></div>
+
+      <div class="yt-top">
+        <div class="yt-logo"><span class="yt-badge">▶</span> YouTube</div>
+        <div style="font-size:13px; letter-spacing:4px;">🔍 ⋮</div>
+      </div>
+
+      <div class="player">
+        <img id="mainThumb" src="https://i.ytimg.com/vi/Wcbexg-kLQ0/hqdefault.jpg" alt="thumb" />
+        <span class="dur" id="mainDur">18:43</span>
+      </div>
+
+      <div class="info">
+        <div class="title" id="mainTitle">⚠️ PARAGUAY nos puso al límite PY la RUTA</div>
+        <div class="submeta" id="subMeta">30 K visualizaciones • hace 2 días</div>
+        <div class="ch-row">
+          <div class="avatar" id="avatar">N</div>
+          <div>
+            <div style="font-size:12px;font-weight:700" id="channelName">@Nomadawana</div>
+            <div style="font-size:10px;opacity:0.7">142 K suscriptores</div>
           </div>
-          <div class="status-right">
-            <span id="netOut">4G</span>
-            <span class="bars" id="barsOut"></span>
-            <span class="bars" id="barsSim2" style="display:none;"></span>
-            <span class="bat-box vert" id="batBox">
-              <span class="bat-cell" id="batCell"><span class="bat-fill" id="batFill"></span></span>
-              <span id="batOut">22%</span>
-            </span>
-          </div>
-        </div>
-
-        <div class="yt-top">
-          <div class="yt-logo"><span class="yt-badge">▶</span><span>YouTube</span></div>
-          <span style="font-size:13px;opacity:0.7;">🔍 &nbsp; ⋮</span>
-        </div>
-
-        <div class="player-wrap" id="playerWrap">
-          <img id="mainThumb" alt="Main video" />
-          <div class="player-overlay click-through hidden" id="playerOverlay">
-            <span id="overlayTime">04:12 / 24:41</span>
-            <span id="overlayQuality">HD</span>
-          </div>
-          <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
-        </div>
-
-        <div class="video-meta">
-          <div class="video-title" id="mainTitle">Loading...</div>
-          <div class="video-sub" id="mainSub">Loading...</div>
-        </div>
-
-        <div class="channel-row">
-          <div class="channel-left">
-            <div class="avatar" id="mainAvatar" style="background:#334155;">M</div>
-            <div>
-              <div style="font-size:12px;font-weight:700;" id="mainChannel">@Canal</div>
-              <div style="font-size:10px;color:var(--muted);" id="mainSubs">120 K suscriptores</div>
-            </div>
-          </div>
-          <button class="sub-pill" id="subBtn">Suscrito/a</button>
-        </div>
-
-        <div class="action-strip">
-          <button class="chip-btn" id="likeBtn">👍 1,8 K</button>
-          <button class="chip-btn">👎</button>
-          <button class="chip-btn">↗ Compartir</button>
-          <button class="chip-btn">✂ Clip</button>
-          <button class="chip-btn">💾 Guardar</button>
-        </div>
-
-        <div class="comment-card">
-          <div style="font-size:11px;font-weight:700;" id="commentHead">Comentarios 343</div>
-          <div class="comment-pill">Comentar...</div>
-          <div style="font-size:11px;" id="commentBody">Muy buen contenido.</div>
-        </div>
-
-        <div class="feed" id="feedOut"></div>
-
-        <div class="sys-nav">
-          <div class="yt-nav">
-            <div>🏠<br>Inicio</div>
-            <div>⚡<br>Shorts</div>
-            <div>⊕<br>Crear</div>
-            <div>📺<br>Suscrip.</div>
-            <div>👤<br>Tú</div>
-          </div>
-          <div class="android-3btn" id="android3Btn" style="display:none;">
-            <span>◀</span><span>◯</span><span>▢</span>
-          </div>
-          <div class="gesture-bar" id="gestureBar"><i></i></div>
+          <button class="sub-btn" id="subLabel">Suscrito/a</button>
         </div>
       </div>
+
+      <div class="actions">
+        <span class="act" id="likeTxt">👍 1,8 K</span>
+        <span class="act">👎</span>
+        <span class="act">↗ Compartir</span>
+        <span class="act">✦ Remix</span>
+        <span class="act">⋯</span>
+      </div>
+
+      <div class="comments" id="commentBox">
+        <strong>Comentarios 343</strong><br/>
+        <span id="commentText">No debieron de atropellar los charcos de esa manera...</span>
+      </div>
+
+      <div id="recList"></div>
+      <div class="nav" id="navBar">◀ &nbsp;&nbsp;&nbsp; ○ &nbsp;&nbsp;&nbsp; □</div>
     </div>
   </main>
-</div>
 
-<script>
-const POOLS = {
-  ES: { label: "SPAIN", topics: ["Ruta por Madrid y alrededores", "Cocina tradicional española", "Pueblos blancos de Andalucía", "Mercado central en directo"], creators: ["ViajerosES", "MesaIbérica", "DiarioMadrid", "RutasSur"] },
-  PY: { label: "PARAGUAY", topics: ["Receta regional en Asunción", "Ruta por el Chaco Boreal", "Costanera y mercado local"], creators: ["CocinaPY", "RutaGuaraní", "CrónicasPY"] },
-  MX: { label: "MEXICO", topics: ["Callejones de CDMX", "Sabores de Oaxaca", "Pueblos Mágicos"], creators: ["SaboresMX", "DiarioCDMX", "TierraMX"] },
-  MA: { label: "MOROCCO", topics: ["Medina de Marrakech", "Cuisine marocaine", "Atlas trek"], creators: ["VoyageMaroc", "SaveursAtlas", "CarnetMA"] },
-  DO: { label: "DOMINICAN REP.", topics: ["Playas de Samaná", "Comida criolla RD", "Zona Colonial"], creators: ["RutaRD", "SaborCaribe", "IslaVivaDO"] }
-};
+  <script>
+    const FEEDS = {
+      es: [
+        { t: '"NOSE COMO VAS A SALIR" Me advierten en el barrio MÁS PELIGROSO', c: 'Joaco Santos', v: '1,2 M visualizaciones', d: '1:04:43', id: 'dQw4w9WgXcQ' },
+        { t: '¿Es barato conocer San José de Las Matas? Descubre SAJOMA', c: 'Andariego DO', v: '669 K hace 2 a', d: '18:43', id: 'Wcbexg-kLQ0' },
+        { t: 'Asunción POV Drive Part 2: Flooded Port → Colón', c: 'Latam Drive POV', v: '3,1 K hace 2 días', d: '16:35', id: 'ysz5S6PUM-U' }
+      ],
+      en: [
+        { t: 'Walking Through Downtown at Midnight (4K HDR)', c: 'CityPulse', v: '840K views • 3 days ago', d: '22:10', id: 'dQw4w9WgXcQ' },
+        { t: 'Budget Street Food Tour Across 5 Neighborhoods', c: 'NomadFork', v: '412K views • 1 week ago', d: '14:08', id: 'ysz5S6PUM-U' }
+      ],
+      ja: [
+        { t: '雨の東京を歩く・深夜のローカルフード散歩', c: 'TokyoWalk', v: '520K回視聴 • 2日前', d: '19:45', id: 'Wcbexg-kLQ0' },
+        { t: '地方鉄道で行く絶景ルート完全版', c: 'RailLog', v: '190K回視聴 • 5日前', d: '27:12', id: 'dQw4w9WgXcQ' }
+      ],
+      my: [
+        { t: 'ညနေခင်း လမ်းဘေးစားစရာ ခရီးစဉ်', c: 'YangonFrames', v: '310K ကြည့်ရှုမှု • ၂ ရက်အကြာ', d: '15:20', id: 'ysz5S6PUM-U' },
+        { t: 'မိုးရွာထဲက မြို့ပြမြင်ကွင်းများ', c: 'LensMM', v: '95K ကြည့်ရှုမှု • ၅ ရက်အကြာ', d: '11:04', id: 'Wcbexg-kLQ0' }
+      ]
+    };
 
-const state = {
-  seed: 1,
-  offsetMin: 0,
-  os: "android",
-  theme: "light",
-  deviceMode: true,
-  cleanView: false,
-  ytId: "ZUV0SaX1bK4",
-  currentSec: 252,
-  durationSec: 1481
-};
+    const COMMENTS = {
+      es: 'No debieron de atropellar los charcos de esa manera, no hacía falta.',
+      en: 'Captured the atmosphere really well, great pacing.',
+      ja: '現地の空気がそのまま伝わってくる動画でした。',
+      my: 'အသေးစိတ်ရိုက်ချက်တွေ အရမ်းကောင်းပါတယ်။'
+    };
 
-function mulberry32(a) {
-  return function() {
-    let t = a += 0x6D2B79F5;
-    t = Math.imul(t ^ t >>> 15, t | 1);
-    t ^= t + Math.imul(t ^ t >>> 7, t | 61);
-    return ((t ^ t >>> 14) >>> 0) / 4294967296;
-  };
-}
+    let count = 0;
+    let offsetMin = 0;
 
-function parseYtId(val) {
-  const s = (val || "").trim();
-  const m = s.match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([A-Za-z0-9_-]{6,})/);
-  if (m) return m[1];
-  return /^[A-Za-z0-9_-]{6,}$/.test(s) ? s : "ZUV0SaX1bK4";
-}
-
-function fmtTime(sec) {
-  const m = Math.floor(sec / 60);
-  const s = Math.floor(sec % 60);
-  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
-}
-
-function loadUrlParams() {
-  try {
-    const p = new URLSearchParams(location.search);
-    if (p.get("country") && POOLS[p.get("country")]) {
-      document.getElementById("countrySelect").value = p.get("country");
-    }
-    if (p.get("preset")) document.getElementById("presetSelect").value = p.get("preset");
-    if (p.get("v")) {
-      state.ytId = parseYtId(p.get("v"));
-      document.getElementById("ytInput").value = `https://youtu.be/${state.ytId}`;
-    }
-    if (p.get("theme") === "dark") state.theme = "dark";
-    if (p.get("clean") === "1") state.cleanView = true;
-    if (p.get("auto") === "0") document.getElementById("autoRandCheck").checked = false;
-  } catch {}
-}
-
-function renderBars(el, count) {
-  el.innerHTML = [4, 7, 10, 12].map((h, i) =>
-    `<i class="${i < count ? "" : "off"}" style="height:${h}px"></i>`
-  ).join("");
-}
-
-function renderClockAndBar() {
-  try {
-    const tz = document.getElementById("tzSelect").value;
-    const h24 = document.getElementById("clock24Check").checked;
-    const now = new Date(Date.now() + state.offsetMin * 60000);
-    document.getElementById("clockOut").textContent = new Intl.DateTimeFormat(h24 ? "en-GB" : "en-US", {
-      timeZone: tz, hour: "2-digit", minute: "2-digit", hour12: !h24
-    }).format(now);
-    document.getElementById("offsetLabel").textContent = `Offset · ${state.offsetMin}m`;
-
-    const notifs = [];
-    if (document.getElementById("nWa").checked) notifs.push("💬");
-    if (document.getElementById("nTg").checked) notifs.push("✈");
-    if (document.getElementById("nGm").checked) notifs.push("✉");
-    if (document.getElementById("nDc").checked) notifs.push("🎮");
-    if (document.getElementById("nIg").checked) notifs.push("📷");
-    document.getElementById("notifOut").textContent = notifs.join(" ");
-
-    document.getElementById("netOut").textContent = document.getElementById("netSelect").value;
-    const sig = Number(document.getElementById("signalSelect").value) || 2;
-    renderBars(document.getElementById("barsOut"), sig);
-    const sim2 = document.getElementById("barsSim2");
-    sim2.style.display = document.getElementById("dualSimCheck").checked ? "inline-flex" : "none";
-    renderBars(sim2, Math.max(1, (sig % 4) + 1));
-
-    const pct = Number(document.getElementById("batRange").value) || 22;
-    document.getElementById("batPctLabel").textContent = `${pct}%`;
-    document.getElementById("batOut").textContent = `${pct}%`;
-    const style = document.getElementById("batStyleSelect").value;
-    const cell = document.getElementById("batCell");
-    const fill = document.getElementById("batFill");
-    cell.className = style === "horiz" ? "bat-cell horiz" : "bat-cell";
-    if (style === "horiz") {
-      fill.style.width = `${pct}%`;
-      fill.style.height = "100%";
-    } else {
-      fill.style.width = "100%";
-      fill.style.height = `${pct}%`;
-    }
-  } catch {}
-}
-
-function renderChrome() {
-  const cCode = document.getElementById("countrySelect").value;
-  const pool = POOLS[cCode] || POOLS.ES;
-  document.getElementById("presetHeading").textContent = `${pool.label} PHONE PRESETS`;
-
-  const [w, h] = (document.getElementById("presetSelect").value || "412x915").split("x").map(Number);
-  document.documentElement.style.setProperty("--frame-w", `${w || 412}px`);
-  document.documentElement.style.setProperty("--frame-h", `${h || 915}px`);
-
-  document.body.classList.toggle("device-off", !state.deviceMode);
-  document.getElementById("deviceModeBtn").textContent = `Device Mode: ${state.deviceMode ? "On" : "Off"}`;
-  document.body.classList.toggle("clean-view", state.cleanView);
-
-  const screen = document.getElementById("phoneScreen");
-  screen.classList.toggle("dark", state.theme === "dark");
-  document.getElementById("themeLightBtn").classList.toggle("active-seg", state.theme === "light");
-  document.getElementById("themeDarkBtn").classList.toggle("active-seg", state.theme === "dark");
-  document.getElementById("osAndroidBtn").classList.toggle("active", state.os === "android");
-  document.getElementById("osIosBtn").classList.toggle("active", state.os === "ios");
-
-  const is3Btn = state.os === "android" && document.getElementById("threeBtnCheck").checked;
-  document.getElementById("android3Btn").style.display = is3Btn ? "grid" : "none";
-  document.getElementById("gestureBar").style.display = is3Btn ? "none" : "grid";
-}
-
-function renderPlayer() {
-  const wrap = document.getElementById("playerWrap");
-  wrap.querySelector("iframe")?.remove();
-  const thumb = document.getElementById("mainThumb");
-  thumb.src = `https://i.ytimg.com/vi/${state.ytId}/hqdefault.jpg`;
-
-  if (document.getElementById("liveIframeCheck").checked) {
-    const iframe = document.createElement("iframe");
-    iframe.src = `https://www.youtube.com/embed/${state.ytId}?rel=0`;
-    iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture";
-    iframe.allowFullscreen = true;
-    wrap.prepend(iframe);
-  }
-
-  const ov = document.getElementById("playerOverlay");
-  ov.classList.toggle("hidden", !document.getElementById("overlayCheck").checked);
-  document.getElementById("overlayTime").textContent = `${fmtTime(state.currentSec)} / ${fmtTime(state.durationSec)}`;
-  document.getElementById("progressFill").style.width = `${Math.min(96, Math.max(5, (state.currentSec / state.durationSec) * 100))}%`;
-}
-
-function randomizeAll(shiftOnly = false) {
-  try {
-    if (!shiftOnly) {
-      state.seed += 1;
-      state.currentSec = (state.currentSec + 47) % (state.durationSec - 60);
-      document.getElementById("signalSelect").value = String(1 + (state.seed % 4));
-      document.getElementById("batRange").value = String(15 + ((state.seed * 19) % 80));
+    function parseId(raw) {
+      const m = (raw || '').match(/(?:v=|\/shorts\/|\/embed\/|\/live\/|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+      if (m) return m[1];
+      const clean = (raw || '').trim();
+      return /^[A-Za-z0-9_-]{11}$/.test(clean) ? clean : 'Wcbexg-kLQ0';
     }
 
-    const cCode = document.getElementById("countrySelect").value;
-    const pool = POOLS[cCode] || POOLS.ES;
-    const rng = mulberry32(state.seed * 7919 + state.currentSec);
+    function render() {
+      const [cc, tz, lang] = document.getElementById('country').value.split('|');
+      const now = new Date(Date.now() + offsetMin * 60000);
+      const clock = new Intl.DateTimeFormat('en-GB', {
+        timeZone: tz, hour: '2-digit', minute: '2-digit', hour12: false
+      }).format(now);
 
-    const topic = pool.topics[Math.floor(rng() * pool.topics.length)];
-    const creator = pool.creators[Math.floor(rng() * pool.creators.length)];
-    document.getElementById("mainTitle").textContent = `${topic} · #${state.seed}`;
-    document.getElementById("mainSub").textContent = `@${creator} · ${12 + Math.floor(rng() * 480)} K vistas · más`;
-    document.getElementById("mainChannel").textContent = `@${creator}`;
-    document.getElementById("mainAvatar").textContent = creator[0].toUpperCase();
-    document.getElementById("commentHead").textContent = `Comentarios ${80 + Math.floor(rng() * 600)}`;
+      const sig = document.getElementById('signal').value;
+      const bat = document.getElementById('battery').value;
+      const theme = document.getElementById('theme').value;
+      const navStyle = document.getElementById('navStyle').value;
+      const handle = document.getElementById('handle').value.trim() || '@Creator';
+      const vid = parseId(document.getElementById('ytInput').value);
 
-    const feed = document.getElementById("feedOut");
-    feed.innerHTML = "";
-    for (let i = 1; i <= 4; i++) {
-      const t = pool.topics[Math.floor(rng() * pool.topics.length)];
-      const ch = pool.creators[Math.floor(rng() * pool.creators.length)];
-      const tag = `${cCode}-${state.seed}-${i}`;
-      const div = document.createElement("div");
-      div.className = "feed-item";
-      div.innerHTML = `
-        <div class="feed-thumb">
-          <img src="https://picsum.photos/seed/${encodeURIComponent(tag)}/640/360" alt="" loading="lazy" />
-          <span class="feed-dur">${10 + i * 7}:24</span>
-        </div>
-        <div class="feed-row">
-          <div class="avatar" style="background:#374151;">${ch[0]}</div>
-          <div>
-            <div class="feed-title">${t}</div>
-            <div class="feed-sub">@${ch} · ${25 + i * 40} K vistas</div>
+      document.getElementById('capture').classList.toggle('light', theme === 'light');
+      document.getElementById('clock').textContent = clock;
+      document.getElementById('statusRight').textContent = `${cc} • ${sig}/4 • ${bat}%`;
+
+      const strip = document.getElementById('notifStrip');
+      const list = document.getElementById('notifs').value.split(',').map(s => s.trim()).filter(Boolean);
+      strip.innerHTML = list.map(n => `<span class="chip">${n}</span>`).join('');
+
+      document.getElementById('mainThumb').src = `https://i.ytimg.com/vi/${vid}/hqdefault.jpg`;
+      document.getElementById('channelName').textContent = handle;
+      document.getElementById('avatar').textContent = handle.replace('@', '').slice(0, 1).toUpperCase() || 'Y';
+      document.getElementById('subLabel').textContent = lang === 'es' ? 'Suscrito/a' : 'Subscribed';
+      document.getElementById('commentText').textContent = COMMENTS[lang] || COMMENTS.en;
+
+      const feed = FEEDS[lang] || FEEDS.en;
+      const rotated = [...feed.slice(count % feed.length), ...feed.slice(0, count % feed.length)];
+      document.getElementById('recList').innerHTML = rotated.map(item => `
+        <div class="rec">
+          <div class="rec-thumb">
+            <img src="https://i.ytimg.com/vi/${item.id}/hqdefault.jpg" alt="" />
+            <span class="dur">${item.d}</span>
           </div>
-        </div>`;
-      feed.appendChild(div);
+          <div style="flex:1">
+            <div style="font-size:12px;font-weight:700;line-height:1.3">${item.t}</div>
+            <div style="font-size:10px;opacity:0.75;margin-top:3px">${item.c} • ${item.v}</div>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('navBar').innerHTML =
+        navStyle === 'ios'
+          ? '<span style="width:110px;height:4px;border-radius:999px;background:currentColor;opacity:.7"></span>'
+          : '◀ &nbsp;&nbsp;&nbsp; ○ &nbsp;&nbsp;&nbsp; □';
+
+      document.getElementById('counter').textContent =
+        `Generated: ${count} / 5000 | Offset: ${offsetMin >= 0 ? '+' : ''}${offsetMin}m | Press R`;
     }
 
-    renderChrome();
-    renderClockAndBar();
-    renderPlayer();
-  } catch (err) {
-    console.error(err);
-  }
-}
+    async function savePng() {
+      const el = document.getElementById('capture');
+      const canvas = await html2canvas(el, { useCORS: true, scale: 2, backgroundColor: null });
+      const a = document.createElement('a');
+      a.download = `yt-shot-${String(count).padStart(4, '0')}.png`;
+      a.href = canvas.toDataURL('image/png');
+      a.click();
+    }
 
-document.getElementById("randAllBtn").addEventListener("click", () => randomizeAll(false));
-document.getElementById("deviceModeBtn").addEventListener("click", () => { state.deviceMode = !state.deviceMode; renderChrome(); });
-document.getElementById("cleanViewBtn").addEventListener("click", () => { state.cleanView = !state.cleanView; renderChrome(); });
-document.getElementById("osAndroidBtn").addEventListener("click", () => { state.os = "android"; renderChrome(); });
-document.getElementById("osIosBtn").addEventListener("click", () => { state.os = "ios"; renderChrome(); });
-document.getElementById("themeLightBtn").addEventListener("click", () => { state.theme = "light"; renderChrome(); });
-document.getElementById("themeDarkBtn").addEventListener("click", () => { state.theme = "dark"; renderChrome(); });
+    function randomize() {
+      count += 1;
+      offsetMin += (Math.random() > 0.5 ? 1 : -1) * (Math.floor(Math.random() * 18) + 1);
+      document.getElementById('battery').value = Math.floor(Math.random() * 90) + 8;
+      document.getElementById('signal').value = Math.floor(Math.random() * 4) + 1;
+      document.getElementById('theme').value = Math.random() > 0.25 ? 'dark' : 'light';
+      render();
+      if (document.getElementById('autoSave').checked) savePng();
+    }
 
-document.querySelectorAll("[data-shift]").forEach(btn => {
-  btn.addEventListener("click", () => { state.offsetMin += Number(btn.dataset.shift); renderClockAndBar(); });
-});
-document.getElementById("randOffsetBtn").addEventListener("click", () => {
-  state.offsetMin += Math.floor((Math.random() - 0.5) * 60);
-  renderClockAndBar();
-});
-document.getElementById("resetLiveBtn").addEventListener("click", () => { state.offsetMin = 0; renderClockAndBar(); });
+    document.getElementById('loadBtn').addEventListener('click', () => { count += 1; render(); });
+    document.getElementById('randBtn').addEventListener('click', randomize);
+    document.getElementById('saveBtn').addEventListener('click', savePng);
+    ['country', 'theme', 'navStyle', 'signal', 'battery', 'notifs', 'handle'].forEach(id => {
+      document.getElementById(id).addEventListener('input', render);
+      document.getElementById(id).addEventListener('change', render);
+    });
+    document.addEventListener('keydown', (e) => {
+      if (['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+      if (e.key.toLowerCase() === 'r') randomize();
+    });
 
-["countrySelect", "presetSelect", "threeBtnCheck", "tzSelect", "clock24Check", "batStyleSelect",
- "batRange", "signalSelect", "netSelect", "dualSimCheck", "nWa", "nTg", "nGm", "nDc", "nIg"
-].forEach(id => {
-  document.getElementById(id).addEventListener("input", () => { renderChrome(); renderClockAndBar(); });
-  document.getElementById(id).addEventListener("change", () => { renderChrome(); renderClockAndBar(); });
-});
-
-document.getElementById("loadYtBtn").addEventListener("click", () => {
-  state.ytId = parseYtId(document.getElementById("ytInput").value);
-  renderPlayer();
-});
-["liveIframeCheck", "overlayCheck"].forEach(id => {
-  document.getElementById(id).addEventListener("change", renderPlayer);
-});
-
-document.getElementById("saveJsonBtn").addEventListener("click", () => {
-  const cfg = {
-    seed: state.seed, os: state.os, theme: state.theme, ytId: state.ytId,
-    country: document.getElementById("countrySelect").value,
-    preset: document.getElementById("presetSelect").value,
-    offsetMin: state.offsetMin
-  };
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([JSON.stringify(cfg, null, 2)], { type: "application/json" }));
-  a.download = "mobile-view-config.json";
-  a.click();
-});
-document.getElementById("saveSnapBtn").addEventListener("click", () => {
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([document.documentElement.outerHTML], { type: "text/html" }));
-  a.download = `snapshot-seed-${state.seed}.html`;
-  a.click();
-});
-
-window.addEventListener("keydown", (e) => {
-  if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName)) return;
-  if (e.key === "r" || e.key === "R") { e.preventDefault(); randomizeAll(false); }
-  if (e.key === "F1") { e.preventDefault(); state.cleanView = !state.cleanView; renderChrome(); }
-});
-
-loadUrlParams();
-randomizeAll(true);
-if (document.getElementById("autoRandCheck").checked && performance.navigation?.type === 1) {
-  randomizeAll(false);
-}
-</script>
+    render();
+  </script>
 </body>
 </html>
