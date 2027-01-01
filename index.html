@@ -3,17 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>YT Mobile Screenshot Generator</title>
+  <title>YT Mobile Generator — Frameless Screenshot Studio</title>
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <style>
     :root {
       --bg: #0b0f17;
-      --panel: #131a26;
-      --border: #263246;
+      --panel: #121824;
+      --card: #171f2e;
+      --border: #273349;
       --text: #e6edf7;
       --muted: #93a4bc;
-      --accent: #ef4444;
-      --ok: #10b981;
+      --purple: #7c3aed;
+      --green: #10b981;
+      --red: #ef4444;
     }
     * { box-sizing: border-box; }
     body {
@@ -22,7 +24,7 @@
       background: var(--bg);
       color: var(--text);
       display: grid;
-      grid-template-columns: 330px 1fr;
+      grid-template-columns: 360px 1fr;
       min-height: 100vh;
     }
     .sidebar {
@@ -30,406 +32,413 @@
       border-right: 1px solid var(--border);
       padding: 14px;
       overflow-y: auto;
+      max-height: 100vh;
       display: flex;
       flex-direction: column;
       gap: 10px;
     }
-    h2 { margin: 0 0 4px; font-size: 15px; }
-    .row { display: flex; gap: 6px; align-items: center; }
-    label { font-size: 11px; color: var(--muted); display: block; margin-bottom: 3px; }
-    input, select, button {
-      width: 100%;
-      padding: 7px 9px;
-      border-radius: 7px;
+    .brand { display: flex; justify-content: space-between; align-items: center; }
+    .brand-left { display: flex; gap: 10px; align-items: center; }
+    .logo-box {
+      width: 34px; height: 34px; border-radius: 9px;
+      background: #dc2626; display: grid; place-items: center; font-weight: 800;
+    }
+    .counter-num { color: #34d399; font-weight: 800; font-size: 14px; text-align: right; }
+    .top-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    button {
       border: 1px solid var(--border);
-      background: #0d131d;
+      background: var(--card);
       color: var(--text);
-      font-size: 12px;
-    }
-    button { cursor: pointer; font-weight: 600; }
-    button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-    button.ok { background: var(--ok); border-color: var(--ok); color: #062116; }
-    .box {
-      border: 1px solid var(--border);
       border-radius: 9px;
-      padding: 9px;
-      background: rgba(255,255,255,0.02);
+      padding: 9px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
     }
-    .chk { display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--text); }
-    .chk input { width: auto; }
-    .stage {
+    .btn-rand { background: var(--purple); border-color: var(--purple); }
+    .btn-save { background: var(--green); border-color: var(--green); color: #052016; }
+    .btn-load { background: #dc2626; border-color: #dc2626; }
+    .section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px;
       display: flex;
       flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 18px;
-      gap: 10px;
+      gap: 8px;
     }
-    .meta { font-size: 12px; color: var(--muted); }
+    .sec-head {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 11px; font-weight: 800; letter-spacing: .04em; color: #cbd5e1;
+    }
+    .pill-id {
+      background: rgba(239,68,68,.18); color: #fca5a5;
+      padding: 2px 7px; border-radius: 999px; font-size: 10px;
+    }
+    label { font-size: 11px; color: var(--muted); display: block; margin-bottom: 3px; }
+    input[type="text"], select {
+      width: 100%; background: #0c121c; border: 1px solid var(--border);
+      color: var(--text); border-radius: 8px; padding: 7px 9px; font-size: 12px;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+    .mode-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .mode-btn.active { background: #dc2626; border-color: #dc2626; color: #fff; }
+    .seg { display: grid; grid-template-columns: 1fr 1fr; background: #0c121c; padding: 3px; border-radius: 8px; border: 1px solid var(--border); }
+    .seg button { background: transparent; border: none; padding: 6px; border-radius: 6px; }
+    .seg button.active { background: #f8fafc; color: #0f172a; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip-btn { padding: 5px 9px; border-radius: 8px; font-size: 11px; background: #0c121c; }
+    .chip-btn.on { background: var(--purple); border-color: var(--purple); color: #fff; }
+    .chk-row { display: flex; align-items: center; gap: 7px; font-size: 12px; }
+    .switch-row { display: flex; justify-content: space-between; align-items: center; }
+    .link-reset { color: #60a5fa; font-size: 11px; text-decoration: underline; cursor: pointer; background: none; border: none; padding: 0; text-align: left; }
 
-    /* Frameless Phone Capture Target */
+    .stage {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 18px; gap: 10px;
+    }
     #capture {
-      width: 390px;
-      background: #0f0f0f;
-      color: #f1f1f1;
-      overflow: hidden;
-      user-select: none;
+      width: 390px; background: #0f0f0f; color: #f1f1f1; overflow: hidden; position: relative;
     }
-    #capture.light {
-      background: #ffffff;
-      color: #0f0f0f;
+    #capture.light { background: #ffffff; color: #0f0f0f; }
+    .island-wrap { display: flex; justify-content: center; padding-top: 6px; }
+    .island { width: 108px; height: 24px; background: #000; border-radius: 999px; }
+    .status { display: flex; justify-content: space-between; align-items: center; padding: 6px 14px; font-size: 12px; font-weight: 700; }
+    .status-icons { display: flex; gap: 5px; align-items: center; font-size: 10px; }
+    .banner {
+      margin: 0 10px 6px; padding: 8px 10px; border-radius: 12px;
+      background: rgba(30,41,59,.92); color: #fff; font-size: 11px; display: none;
     }
-    .status {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 6px 14px;
-      font-size: 12px;
-      font-weight: 600;
-    }
-    .notif-strip {
-      display: flex;
-      gap: 5px;
-      padding: 0 14px 4px;
-      flex-wrap: wrap;
-      font-size: 10px;
-      opacity: 0.9;
-    }
-    .chip {
-      background: rgba(128,128,128,0.22);
-      padding: 2px 6px;
-      border-radius: 999px;
-    }
-    .yt-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 8px 12px;
-      border-bottom: 1px solid rgba(128,128,128,0.18);
-    }
-    .yt-logo { font-weight: 800; font-size: 16px; display: flex; align-items: center; gap: 6px; }
-    .yt-badge { background: #ff0000; color: #fff; padding: 2px 6px; border-radius: 5px; font-size: 11px; }
-    .player {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      background: #000;
-    }
-    .player img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .dur {
-      position: absolute;
-      right: 6px;
-      bottom: 6px;
-      background: rgba(0,0,0,0.82);
-      color: #fff;
-      font-size: 11px;
-      padding: 1px 5px;
-      border-radius: 4px;
-    }
+    .banner.show { display: block; }
+    .yt-top { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; border-bottom: 1px solid rgba(128,128,128,.18); }
+    .player { width: 100%; aspect-ratio: 16/9; background: #000; position: relative; }
+    .player img, .player iframe { width: 100%; height: 100%; border: 0; display: block; object-fit: cover; }
     .info { padding: 10px 12px; }
     .title { font-size: 14px; font-weight: 700; line-height: 1.35; }
-    .submeta { font-size: 11px; opacity: 0.75; margin-top: 4px; }
-    .ch-row { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
-    .avatar {
-      width: 32px; height: 32px; border-radius: 50%;
-      background: #7c3aed; color: #fff;
-      display: grid; place-items: center; font-weight: 700; font-size: 13px;
-      flex: 0 0 auto;
-    }
-    .sub-btn {
-      margin-left: auto;
-      background: rgba(128,128,128,0.22);
-      border: none;
-      border-radius: 999px;
-      padding: 6px 12px;
-      font-size: 11px;
-      font-weight: 700;
-      width: auto;
-    }
-    .actions {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      padding: 8px 12px;
-    }
-    .act {
-      background: rgba(128,128,128,0.16);
-      padding: 5px 10px;
-      border-radius: 999px;
-      font-size: 11px;
-      white-space: nowrap;
-    }
-    .comments {
-      margin: 0 12px 10px;
-      padding: 9px 10px;
-      border-radius: 10px;
-      background: rgba(128,128,128,0.14);
-      font-size: 11px;
-    }
-    .rec {
-      display: flex;
-      gap: 9px;
-      padding: 7px 12px;
-      align-items: flex-start;
-    }
-    .rec-thumb {
-      position: relative;
-      width: 148px;
-      aspect-ratio: 16 / 9;
-      flex: 0 0 auto;
-      border-radius: 7px;
-      overflow: hidden;
-      background: #1f2937;
-    }
+    .submeta { font-size: 11px; opacity: .75; margin-top: 4px; }
+    .ch-row { display: flex; align-items: center; gap: 8px; margin-top: 9px; }
+    .avatar { width: 32px; height: 32px; border-radius: 50%; background: #7c3aed; color: #fff; display: grid; place-items: center; font-weight: 700; }
+    .sub-pill { margin-left: auto; background: rgba(128,128,128,.22); padding: 6px 12px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .actions { display: flex; gap: 6px; padding: 0 12px 9px; overflow-x: auto; font-size: 11px; }
+    .act { background: rgba(128,128,128,.15); padding: 5px 10px; border-radius: 999px; white-space: nowrap; }
+    .comments { margin: 0 12px 10px; padding: 9px 10px; border-radius: 10px; background: rgba(128,128,128,.14); font-size: 11px; }
+    .rec { display: flex; gap: 9px; padding: 7px 12px; }
+    .rec-thumb { width: 144px; aspect-ratio: 16/9; border-radius: 7px; overflow: hidden; position: relative; flex: 0 0 auto; background: #1f2937; }
     .rec-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .nav {
-      display: flex;
-      justify-content: space-around;
-      padding: 9px 0 11px;
-      border-top: 1px solid rgba(128,128,128,0.18);
-      font-size: 12px;
-      font-weight: 600;
-    }
+    .dur { position: absolute; right: 5px; bottom: 5px; background: rgba(0,0,0,.85); color: #fff; font-size: 10px; padding: 1px 5px; border-radius: 4px; }
+    .nav-bar { display: flex; justify-content: center; align-items: center; padding: 10px 0 12px; border-top: 1px solid rgba(128,128,128,.18); font-size: 13px; }
+    .home-ind { width: 120px; height: 4px; border-radius: 999px; background: currentColor; opacity: .75; }
   </style>
 </head>
 <body>
   <aside class="sidebar">
-    <h2>YT Mobile Generator</h2>
-
-    <div class="box">
-      <label>YouTube URL or Video ID</label>
-      <div class="row">
-        <input id="ytInput" value="Wcbexg-kLQ0" />
-        <button class="primary" id="loadBtn" style="width:74px">Load</button>
+    <div class="brand">
+      <div class="brand-left">
+        <div class="logo-box">▶</div>
+        <div>
+          <div style="font-weight:800;font-size:15px">YT Mobile Generator</div>
+          <div style="font-size:11px;color:var(--muted)">Frameless Screenshot Studio</div>
+        </div>
+      </div>
+      <div>
+        <div style="font-size:9px;color:var(--muted);text-align:right">GENERATED</div>
+        <div class="counter-num" id="genCount">1 / 5000</div>
       </div>
     </div>
 
-    <div class="box">
-      <label>Country / Timezone</label>
-      <select id="country">
-        <option value="PY|America/Asuncion|es">Paraguay (Asunción)</option>
-        <option value="DO|America/Santo_Domingo|es">Dominican Republic (Santo Domingo)</option>
-        <option value="US|America/New_York|en">United States (New York)</option>
-        <option value="JP|Asia/Tokyo|ja">Japan (Tokyo)</option>
-        <option value="MM|Asia/Yangon|my">Myanmar (Yangon)</option>
+    <div class="top-actions">
+      <button class="btn-rand" id="randBtn">🔀 Randomize &nbsp;<b>R</b></button>
+      <button class="btn-save" id="saveBtn">⬇ Save PNG</button>
+    </div>
+
+    <div class="section">
+      <div class="switch-row">
+        <div>
+          <div style="font-size:12px;font-weight:700">Auto-Save on Randomize (R)</div>
+          <div style="font-size:10px;color:var(--muted)">Press <b>R</b> to randomize &amp; download PNG</div>
+        </div>
+        <input type="checkbox" id="autoSave" />
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="sec-head"><span>1. YOUTUBE VIDEO LINK</span><span class="pill-id" id="vidPill">ID: Wcbexg-kLQ0</span></div>
+      <div style="display:flex;gap:6px">
+        <input type="text" id="ytUrl" value="https://youtu.be/Wcbexg-kLQ0?si=bDq4yv2wK" />
+        <button class="btn-load" id="loadBtn">Load</button>
+      </div>
+      <input type="text" id="vidTitle" value="⚠️ PARAGUAY nos puso al límite PY la RUTA" />
+      <div class="grid-3">
+        <input type="text" id="vidChannel" value="@Nomadawana" />
+        <input type="text" id="vidViews" value="30 K views" />
+        <input type="text" id="vidAge" value="2 days ago" />
+      </div>
+      <label>Player Mode</label>
+      <div class="mode-switch">
+        <button class="mode-btn active" id="modeThumb">Thumbnail Mode</button>
+        <button class="mode-btn" id="modeLive">Live Play Mode</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="sec-head"><span>2. PHONE MODEL &amp; THEME</span></div>
+      <select id="phoneModel">
+        <option value="iphone16">iPhone 16 Pro (Dynamic Island, iOS Home Bar)</option>
+        <option value="s24">Galaxy S24 Ultra (Punch Hole, Android 3-Btn)</option>
+        <option value="pixel9">Pixel 9 Pro (Center Punch, Gesture Bar)</option>
       </select>
-
-      <div class="row" style="margin-top:7px">
-        <div style="flex:1">
-          <label>Theme</label>
-          <select id="theme">
-            <option value="dark">Dark</option>
-            <option value="light">Light</option>
-          </select>
-        </div>
-        <div style="flex:1">
-          <label>Nav Bar</label>
-          <select id="navStyle">
-            <option value="android">Android 3-Btn</option>
-            <option value="ios">iPhone Gesture</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="row" style="margin-top:7px">
-        <div style="flex:1">
-          <label>Signal (0-4)</label>
-          <input id="signal" type="range" min="0" max="4" value="4" />
-        </div>
-        <div style="flex:1">
-          <label>Battery %</label>
-          <input id="battery" type="range" min="5" max="100" value="84" />
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <label style="margin:0">Appearance</label>
+        <div class="seg" style="width:140px">
+          <button id="themeLight">Light</button>
+          <button class="active" id="themeDark">Dark</button>
         </div>
       </div>
     </div>
 
-    <div class="box">
-      <label>Custom Notifications (comma separated)</label>
-      <input id="notifs" value="WhatsApp, Gmail, YouTube" />
-      <label style="margin-top:7px">Channel / Profile Handle</label>
-      <input id="handle" value="@Nomadawana" />
+    <div class="section">
+      <div class="sec-head"><span>3. COUNTRY &amp; LIVE TIME</span><span style="color:#facc15" id="liveClockBadge">07:21</span></div>
+      <select id="country">
+        <option value="MM|Asia/Yangon|en">Myanmar (Asia/Yangon)</option>
+        <option value="PY|America/Asuncion|es">Paraguay (America/Asuncion)</option>
+        <option value="DO|America/Santo_Domingo|es">Dominican Republic (America/Santo_Domingo)</option>
+        <option value="US|America/New_York|en">United States (America/New_York)</option>
+        <option value="JP|Asia/Tokyo|ja">Japan (Asia/Tokyo)</option>
+      </select>
+      <div class="grid-2">
+        <div>
+          <label>Time Offset (min)</label>
+          <input type="text" id="timeOffset" value="0" />
+        </div>
+        <div>
+          <label>Manual Time (Optional)</label>
+          <input type="text" id="manualTime" placeholder="e.g. 14:25" />
+        </div>
+      </div>
+      <button class="link-reset" id="resetTime">Reset to Live Country Time</button>
     </div>
 
-    <div class="box">
-      <label class="chk"><input type="checkbox" id="autoSave" /> Auto-save PNG on Randomize (R)</label>
-      <div class="row" style="margin-top:8px">
-        <button class="ok" id="randBtn">Randomize (R)</button>
-        <button id="saveBtn">Save PNG</button>
+    <div class="section">
+      <div class="sec-head"><span>4. STATUS BAR &amp; BATTERY</span></div>
+      <div class="grid-2">
+        <div>
+          <label>Network</label>
+          <select id="network">
+            <option>Wi-Fi</option>
+            <option>5G</option>
+            <option>LTE</option>
+          </select>
+        </div>
+        <div>
+          <label>Battery Style</label>
+          <select id="batStyle">
+            <option value="inside">Horizontal (% Inside)</option>
+            <option value="pill">Pill + %</option>
+          </select>
+        </div>
       </div>
+      <div style="display:flex;justify-content:space-between;font-size:11px"><span>Signal Strength</span><b id="sigLabel">4 / 4 bars</b></div>
+      <input type="range" id="signal" min="0" max="4" value="4" />
+      <div style="display:flex;justify-content:space-between;font-size:11px"><span>Battery Level</span><b id="batLabel">84%</b></div>
+      <input type="range" id="battery" min="1" max="100" value="84" />
+      <label class="chk-row"><input type="checkbox" id="charging" /> Charging Bolt Icon</label>
+    </div>
+
+    <div class="section">
+      <div class="sec-head"><span>5. NOTIFICATIONS</span><span style="font-size:10px;color:var(--muted)">Toggle status icons</span></div>
+      <div class="chips" id="notifChips">
+        <button class="chip-btn on" data-app="WhatsApp">WhatsApp</button>
+        <button class="chip-btn on" data-app="Telegram">Telegram</button>
+        <button class="chip-btn" data-app="Instagram">Instagram</button>
+        <button class="chip-btn" data-app="Facebook">Facebook</button>
+        <button class="chip-btn" data-app="YouTube">YouTube</button>
+        <button class="chip-btn" data-app="Gmail">Gmail</button>
+      </div>
+      <label class="chk-row"><input type="checkbox" id="bannerToggle" /> Show Notification Banner Popup</label>
+      <input type="text" id="bannerApp" value="WhatsApp" />
+      <input type="text" id="bannerMsg" value="New message: Check out this video!" />
+    </div>
+
+    <div class="section">
+      <div class="sec-head"><span>6. BOTTOM NAVIGATION BAR</span></div>
+      <select id="navBarMode">
+        <option value="ios">iOS Home Indicator Bar</option>
+        <option value="android">Android 3-Button Bar</option>
+      </select>
     </div>
   </aside>
 
   <main class="stage">
-    <div class="meta" id="counter">Generated: 0 / 5000 | Offset: +0m | Press R</div>
     <div id="capture">
+      <div class="island-wrap" id="islandWrap"><div class="island"></div></div>
       <div class="status">
-        <span id="clock">07:25</span>
-        <span id="statusRight">5G • 4/4 • 84%</span>
-      </div>
-      <div class="notif-strip" id="notifStrip"></div>
-
-      <div class="yt-top">
-        <div class="yt-logo"><span class="yt-badge">▶</span> YouTube</div>
-        <div style="font-size:13px; letter-spacing:4px;">🔍 ⋮</div>
-      </div>
-
-      <div class="player">
-        <img id="mainThumb" src="https://i.ytimg.com/vi/Wcbexg-kLQ0/hqdefault.jpg" alt="thumb" />
-        <span class="dur" id="mainDur">18:43</span>
-      </div>
-
-      <div class="info">
-        <div class="title" id="mainTitle">⚠️ PARAGUAY nos puso al límite PY la RUTA</div>
-        <div class="submeta" id="subMeta">30 K visualizaciones • hace 2 días</div>
-        <div class="ch-row">
-          <div class="avatar" id="avatar">N</div>
-          <div>
-            <div style="font-size:12px;font-weight:700" id="channelName">@Nomadawana</div>
-            <div style="font-size:10px;opacity:0.7">142 K suscriptores</div>
-          </div>
-          <button class="sub-btn" id="subLabel">Suscrito/a</button>
+        <span id="phoneClock">07:21</span>
+        <div class="status-icons" id="statusIcons">
+          <span id="notifIcons">WA • TG</span>
+          <span id="netLabel">Wi-Fi</span>
+          <span id="sigBars">▮▮▮▮</span>
+          <span id="batText">84%</span>
         </div>
       </div>
-
+      <div class="banner" id="bannerBox">
+        <strong id="bannerTitle">WhatsApp</strong>
+        <div id="bannerBody">New message: Check out this video!</div>
+      </div>
+      <div class="yt-top">
+        <div style="font-weight:800;font-size:15px"><span style="background:red;color:#fff;padding:1px 6px;border-radius:4px">▶</span> YouTube</div>
+        <div style="font-size:13px;letter-spacing:4px">🔍 ⋮</div>
+      </div>
+      <div class="player" id="playerBox">
+        <img id="mainThumb" src="https://i.ytimg.com/vi/Wcbexg-kLQ0/hqdefault.jpg" alt="thumb" />
+      </div>
+      <div class="info">
+        <div class="title" id="outTitle">⚠️ PARAGUAY nos puso al límite PY la RUTA</div>
+        <div class="submeta" id="outMeta">30 K views • 2 days ago</div>
+        <div class="ch-row">
+          <div class="avatar" id="outAvatar">N</div>
+          <div>
+            <div style="font-size:12px;font-weight:700" id="outChannel">@Nomadawana</div>
+            <div style="font-size:10px;opacity:.7">142 K suscriptores</div>
+          </div>
+          <div class="sub-pill">Suscrito/a</div>
+        </div>
+      </div>
       <div class="actions">
-        <span class="act" id="likeTxt">👍 1,8 K</span>
+        <span class="act">👍 1,8 K</span>
         <span class="act">👎</span>
         <span class="act">↗ Compartir</span>
         <span class="act">✦ Remix</span>
         <span class="act">⋯</span>
       </div>
-
-      <div class="comments" id="commentBox">
+      <div class="comments">
         <strong>Comentarios 343</strong><br/>
-        <span id="commentText">No debieron de atropellar los charcos de esa manera...</span>
+        <span id="outComment">No debieron de atropellar los charcos de esa manera, no hacía falta.</span>
       </div>
-
-      <div id="recList"></div>
-      <div class="nav" id="navBar">◀ &nbsp;&nbsp;&nbsp; ○ &nbsp;&nbsp;&nbsp; □</div>
+      <div id="recFeed"></div>
+      <div class="nav-bar" id="outNav"><div class="home-ind"></div></div>
     </div>
   </main>
 
   <script>
-    const FEEDS = {
+    const FEED_BY_LANG = {
       es: [
         { t: '"NOSE COMO VAS A SALIR" Me advierten en el barrio MÁS PELIGROSO', c: 'Joaco Santos', v: '1,2 M visualizaciones', d: '1:04:43', id: 'dQw4w9WgXcQ' },
-        { t: '¿Es barato conocer San José de Las Matas? Descubre SAJOMA', c: 'Andariego DO', v: '669 K hace 2 a', d: '18:43', id: 'Wcbexg-kLQ0' },
-        { t: 'Asunción POV Drive Part 2: Flooded Port → Colón', c: 'Latam Drive POV', v: '3,1 K hace 2 días', d: '16:35', id: 'ysz5S6PUM-U' }
+        { t: '¿Es barato conocer San José de Las Matas? Descubre SAJOMA', c: 'Andariego DO', v: '669 K hace 2 a', d: '18:43', id: 'Wcbexg-kLQ0' }
       ],
       en: [
-        { t: 'Walking Through Downtown at Midnight (4K HDR)', c: 'CityPulse', v: '840K views • 3 days ago', d: '22:10', id: 'dQw4w9WgXcQ' },
-        { t: 'Budget Street Food Tour Across 5 Neighborhoods', c: 'NomadFork', v: '412K views • 1 week ago', d: '14:08', id: 'ysz5S6PUM-U' }
+        { t: 'Amazing Cinematic Travel Guide | 4K Ultra HD Nature & City', c: 'Global Explorer', v: '248K views', d: '14:20', id: 'dQw4w9WgXcQ' },
+        { t: 'Yangon Street Food Tour | Evening Walk', c: 'LensMM', v: '95K views', d: '11:04', id: 'Wcbexg-kLQ0' }
       ],
       ja: [
-        { t: '雨の東京を歩く・深夜のローカルフード散歩', c: 'TokyoWalk', v: '520K回視聴 • 2日前', d: '19:45', id: 'Wcbexg-kLQ0' },
-        { t: '地方鉄道で行く絶景ルート完全版', c: 'RailLog', v: '190K回視聴 • 5日前', d: '27:12', id: 'dQw4w9WgXcQ' }
-      ],
-      my: [
-        { t: 'ညနေခင်း လမ်းဘေးစားစရာ ခရီးစဉ်', c: 'YangonFrames', v: '310K ကြည့်ရှုမှု • ၂ ရက်အကြာ', d: '15:20', id: 'ysz5S6PUM-U' },
-        { t: 'မိုးရွာထဲက မြို့ပြမြင်ကွင်းများ', c: 'LensMM', v: '95K ကြည့်ရှုမှု • ၅ ရက်အကြာ', d: '11:04', id: 'Wcbexg-kLQ0' }
+        { t: '雨の東京を歩く・深夜のローカルフード散歩', c: 'TokyoWalk', v: '520K回視聴', d: '19:45', id: 'Wcbexg-kLQ0' }
       ]
     };
+    const SHORT_CODE = { WhatsApp: 'WA', Telegram: 'TG', Instagram: 'IG', Facebook: 'FB', YouTube: 'YT', Gmail: 'GM' };
+    let generated = 1, liveMode = false, isDark = true;
 
-    const COMMENTS = {
-      es: 'No debieron de atropellar los charcos de esa manera, no hacía falta.',
-      en: 'Captured the atmosphere really well, great pacing.',
-      ja: '現地の空気がそのまま伝わってくる動画でした。',
-      my: 'အသေးစိတ်ရိုက်ချက်တွေ အရမ်းကောင်းပါတယ်။'
-    };
-
-    let count = 0;
-    let offsetMin = 0;
-
-    function parseId(raw) {
+    function parseVid(raw) {
       const m = (raw || '').match(/(?:v=|\/shorts\/|\/embed\/|\/live\/|youtu\.be\/)([A-Za-z0-9_-]{11})/);
       if (m) return m[1];
-      const clean = (raw || '').trim();
-      return /^[A-Za-z0-9_-]{11}$/.test(clean) ? clean : 'Wcbexg-kLQ0';
+      const s = (raw || '').trim();
+      return /^[A-Za-z0-9_-]{11}$/.test(s) ? s : 'Wcbexg-kLQ0';
+    }
+
+    function computeClock(tz, offsetMin, manual) {
+      if (manual && /^\d{1,2}:\d{2}$/.test(manual.trim())) return manual.trim();
+      const d = new Date(Date.now() + (Number(offsetMin) || 0) * 60000);
+      return new Intl.DateTimeFormat('en-GB', { timeZone: tz, hour: '2-digit', minute: '2-digit', hour12: false }).format(d);
     }
 
     function render() {
-      const [cc, tz, lang] = document.getElementById('country').value.split('|');
-      const now = new Date(Date.now() + offsetMin * 60000);
-      const clock = new Intl.DateTimeFormat('en-GB', {
-        timeZone: tz, hour: '2-digit', minute: '2-digit', hour12: false
-      }).format(now);
+      const vid = parseVid(document.getElementById('ytUrl').value);
+      document.getElementById('vidPill').textContent = 'ID: ' + vid;
+      document.getElementById('genCount').textContent = `${generated} / 5000`;
 
-      const sig = document.getElementById('signal').value;
-      const bat = document.getElementById('battery').value;
-      const theme = document.getElementById('theme').value;
-      const navStyle = document.getElementById('navStyle').value;
-      const handle = document.getElementById('handle').value.trim() || '@Creator';
-      const vid = parseId(document.getElementById('ytInput').value);
+      const model = document.getElementById('phoneModel').value;
+      document.getElementById('islandWrap').style.display = model === 'iphone16' ? 'flex' : 'none';
+      document.getElementById('capture').classList.toggle('light', !isDark);
 
-      document.getElementById('capture').classList.toggle('light', theme === 'light');
-      document.getElementById('clock').textContent = clock;
-      document.getElementById('statusRight').textContent = `${cc} • ${sig}/4 • ${bat}%`;
+      const [, tz, lang] = document.getElementById('country').value.split('|');
+      const clock = computeClock(tz, document.getElementById('timeOffset').value, document.getElementById('manualTime').value);
+      document.getElementById('liveClockBadge').textContent = clock;
+      document.getElementById('phoneClock').textContent = clock;
 
-      const strip = document.getElementById('notifStrip');
-      const list = document.getElementById('notifs').value.split(',').map(s => s.trim()).filter(Boolean);
-      strip.innerHTML = list.map(n => `<span class="chip">${n}</span>`).join('');
+      const sig = Number(document.getElementById('signal').value);
+      const bat = Number(document.getElementById('battery').value);
+      const bolt = document.getElementById('charging').checked ? ' ⚡' : '';
+      document.getElementById('sigLabel').textContent = `${sig} / 4 bars`;
+      document.getElementById('batLabel').textContent = `${bat}%`;
+      document.getElementById('netLabel').textContent = document.getElementById('network').value;
+      document.getElementById('sigBars').textContent = '▮'.repeat(sig) + '▯'.repeat(4 - sig);
+      document.getElementById('batText').textContent = `${bat}%${bolt}`;
 
-      document.getElementById('mainThumb').src = `https://i.ytimg.com/vi/${vid}/hqdefault.jpg`;
-      document.getElementById('channelName').textContent = handle;
-      document.getElementById('avatar').textContent = handle.replace('@', '').slice(0, 1).toUpperCase() || 'Y';
-      document.getElementById('subLabel').textContent = lang === 'es' ? 'Suscrito/a' : 'Subscribed';
-      document.getElementById('commentText').textContent = COMMENTS[lang] || COMMENTS.en;
+      const activeApps = [...document.querySelectorAll('#notifChips .chip-btn.on')].map(b => SHORT_CODE[b.dataset.app] || b.dataset.app);
+      document.getElementById('notifIcons').textContent = activeApps.join(' ') || '';
 
-      const feed = FEEDS[lang] || FEEDS.en;
-      const rotated = [...feed.slice(count % feed.length), ...feed.slice(0, count % feed.length)];
-      document.getElementById('recList').innerHTML = rotated.map(item => `
-        <div class="rec">
-          <div class="rec-thumb">
-            <img src="https://i.ytimg.com/vi/${item.id}/hqdefault.jpg" alt="" />
-            <span class="dur">${item.d}</span>
-          </div>
-          <div style="flex:1">
-            <div style="font-size:12px;font-weight:700;line-height:1.3">${item.t}</div>
-            <div style="font-size:10px;opacity:0.75;margin-top:3px">${item.c} • ${item.v}</div>
-          </div>
-        </div>
-      `).join('');
+      const banner = document.getElementById('bannerBox');
+      banner.classList.toggle('show', document.getElementById('bannerToggle').checked);
+      document.getElementById('bannerTitle').textContent = document.getElementById('bannerApp').value;
+      document.getElementById('bannerBody').textContent = document.getElementById('bannerMsg').value;
 
-      document.getElementById('navBar').innerHTML =
-        navStyle === 'ios'
-          ? '<span style="width:110px;height:4px;border-radius:999px;background:currentColor;opacity:.7"></span>'
-          : '◀ &nbsp;&nbsp;&nbsp; ○ &nbsp;&nbsp;&nbsp; □';
+      const playerBox = document.getElementById('playerBox');
+      if (liveMode) {
+        playerBox.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${vid}?autoplay=1&playsinline=1" allow="autoplay; encrypted-media" allowfullscreen></iframe>`;
+      } else {
+        playerBox.innerHTML = `<img src="https://i.ytimg.com/vi/${vid}/hqdefault.jpg" alt="thumb" />`;
+      }
 
-      document.getElementById('counter').textContent =
-        `Generated: ${count} / 5000 | Offset: ${offsetMin >= 0 ? '+' : ''}${offsetMin}m | Press R`;
+      const ch = document.getElementById('vidChannel').value || '@Nomadawana';
+      document.getElementById('outTitle').textContent = document.getElementById('vidTitle').value;
+      document.getElementById('outMeta').textContent = `${document.getElementById('vidViews').value} • ${document.getElementById('vidAge').value}`;
+      document.getElementById('outChannel').textContent = ch;
+      document.getElementById('outAvatar').textContent = ch.replace('@', '').slice(0, 1).toUpperCase() || 'Y';
+
+      const list = FEED_BY_LANG[lang] || FEED_BY_LANG.en;
+      document.getElementById('recFeed').innerHTML = list.map((item, idx) => {
+        const r = list[(idx + generated) % list.length];
+        return `<div class="rec"><div class="rec-thumb"><img src="https://i.ytimg.com/vi/${r.id}/hqdefault.jpg" alt="" /><span class="dur">${r.d}</span></div><div style="flex:1"><div style="font-size:12px;font-weight:700">${r.t}</div><div style="font-size:10px;opacity:.75;margin-top:3px">${r.c} • ${r.v}</div></div></div>`;
+      }).join('');
+
+      const navMode = document.getElementById('navBarMode').value;
+      document.getElementById('outNav').innerHTML = navMode === 'ios'
+        ? '<div class="home-ind"></div>'
+        : '<div style="width:100%;display:flex;justify-content:space-around"><span>◀</span><span>○</span><span>□</span></div>';
     }
 
     async function savePng() {
-      const el = document.getElementById('capture');
-      const canvas = await html2canvas(el, { useCORS: true, scale: 2, backgroundColor: null });
+      if (liveMode) { liveMode = false; document.getElementById('modeThumb').classList.add('active'); document.getElementById('modeLive').classList.remove('active'); render(); }
+      const canvas = await html2canvas(document.getElementById('capture'), { useCORS: true, scale: 2, backgroundColor: null });
       const a = document.createElement('a');
-      a.download = `yt-shot-${String(count).padStart(4, '0')}.png`;
+      a.download = `yt-mobile-${String(generated).padStart(4, '0')}.png`;
       a.href = canvas.toDataURL('image/png');
       a.click();
     }
 
     function randomize() {
-      count += 1;
-      offsetMin += (Math.random() > 0.5 ? 1 : -1) * (Math.floor(Math.random() * 18) + 1);
-      document.getElementById('battery').value = Math.floor(Math.random() * 90) + 8;
+      generated += 1;
+      const curOff = Number(document.getElementById('timeOffset').value) || 0;
+      document.getElementById('timeOffset').value = curOff + (Math.random() > 0.5 ? 1 : -1) * (Math.floor(Math.random() * 12) + 1);
+      document.getElementById('battery').value = Math.floor(Math.random() * 92) + 6;
       document.getElementById('signal').value = Math.floor(Math.random() * 4) + 1;
-      document.getElementById('theme').value = Math.random() > 0.25 ? 'dark' : 'light';
       render();
       if (document.getElementById('autoSave').checked) savePng();
     }
 
-    document.getElementById('loadBtn').addEventListener('click', () => { count += 1; render(); });
-    document.getElementById('randBtn').addEventListener('click', randomize);
-    document.getElementById('saveBtn').addEventListener('click', savePng);
-    ['country', 'theme', 'navStyle', 'signal', 'battery', 'notifs', 'handle'].forEach(id => {
-      document.getElementById(id).addEventListener('input', render);
-      document.getElementById(id).addEventListener('change', render);
-    });
-    document.addEventListener('keydown', (e) => {
+    document.getElementById('loadBtn').onclick = () => { liveMode = false; render(); };
+    document.getElementById('modeThumb').onclick = () => { liveMode = false; document.getElementById('modeThumb').classList.add('active'); document.getElementById('modeLive').classList.remove('active'); render(); };
+    document.getElementById('modeLive').onclick = () => { liveMode = true; document.getElementById('modeLive').classList.add('active'); document.getElementById('modeThumb').classList.remove('active'); render(); };
+    document.getElementById('themeDark').onclick = () => { isDark = true; document.getElementById('themeDark').classList.add('active'); document.getElementById('themeLight').classList.remove('active'); render(); };
+    document.getElementById('themeLight').onclick = () => { isDark = false; document.getElementById('themeLight').classList.add('active'); document.getElementById('themeDark').classList.remove('active'); render(); };
+    document.getElementById('resetTime').onclick = () => { document.getElementById('timeOffset').value = '0'; document.getElementById('manualTime').value = ''; render(); };
+    document.querySelectorAll('#notifChips .chip-btn').forEach(btn => btn.addEventListener('click', () => { btn.classList.toggle('on'); render(); }));
+    document.getElementById('randBtn').onclick = randomize;
+    document.getElementById('saveBtn').onclick = savePng;
+    document.querySelectorAll('input, select').forEach(el => el.addEventListener('input', render));
+    document.addEventListener('keydown', e => {
       if (['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
       if (e.key.toLowerCase() === 'r') randomize();
     });
-
     render();
   </script>
 </body>
